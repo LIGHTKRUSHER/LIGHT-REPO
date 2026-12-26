@@ -113,15 +113,19 @@ jobs:
           body: |
             ## LIGHT Repo v${{ needs.build.outputs.version }}
 
-            Katalog APK native untuk **LIGHT Krusher Shizuku Repo** — Kotlin + Jetpack Compose, tanpa HTML/WebView.
+            Native Android catalog app for **LIGHT Krusher Shizuku Repo**, built with Kotlin and Jetpack Compose Material 3 (no HTML/WebView).
 
-            ### Fitur
-            - Daftar modul/APK langsung dari `modules.json` situs + cache offline
-            - Total unduhan di bagian atas dan jumlah unduhan tiap modul (statistik GitHub Releases)
-            - Pencarian modul, detail, kebutuhan perangkat, dan changelog tiap versi
-            - Unduh APK dengan progress bar, nama file tetap, lalu installer Android terbuka otomatis
-            - Tema gelap neon cyan/violet khas LIGHT Repo
+            ### Features
+            - Live module catalog synced from the official LIGHT Krusher Shizuku Repo catalog, with offline cache
+            - Total download counter displayed at the top of the catalog
+            - Per-module download counts on every module card and detail sheet, based on GitHub Releases APK asset statistics
+            - Search across module names, tags, versions, and descriptions
+            - Module detail sheet with description, version, size, update date, device requirements, author, source link, and per-version changelog
+            - In-app APK downloader with progress bar, stable filenames, and automatic Android package installer launch
+            - Native dark neon cyan/violet interface with a custom adaptive icon
 
-            ### Aset
-            APK: `LIGHT-Repo-v${{ needs.build.outputs.version }}.apk` — Android 8.0+ (API 26+), ditandatangani release key LIGHT.
+            ### Notes
+            **Requirements:** `LIGHT-Repo-v${{ needs.build.outputs.version }}.apk` supports Android 8.0+ (API 26+) and is signed with the LIGHT release key.
+            **Download stats:** Based on GitHub Releases APK asset statistics across all versions.
+            **Push notifications:** Update push notifications are not included in this version.
           files: release/LIGHT-Repo-v${{ needs.build.outputs.version }}.apk

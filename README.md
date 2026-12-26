@@ -1,35 +1,23 @@
 # LIGHT Repo
 
-Aplikasi katalog **native Android** (Kotlin + Jetpack Compose Material 3, tanpa HTML/WebView) untuk [LIGHT Krusher Shizuku Repo](https://lightkrusher.github.io/light-krusher-shizuku-repo/).
+Native Android catalog app for **LIGHT Krusher Shizuku Repo**, built with Kotlin and Jetpack Compose Material 3 (no HTML/WebView). Open the app to browse available modules/APKs, check version details and changelogs, and download + install directly on the device.
 
-Buka aplikasi → langsung lihat daftar modul/APK → cari → lihat detail + changelog → unduh → installer Android terbuka otomatis.
+## Features
 
-## Fitur
+- Live module catalog synced from the official LIGHT Krusher Shizuku Repo catalog, with offline cache
+- Total download counter displayed at the top of the catalog
+- Per-module download counts on every module card and detail sheet, based on GitHub Releases APK asset statistics
+- Search across module names, tags, versions, and descriptions
+- Module detail sheet with description, version, size, update date, device requirements, author, source link, and per-version changelog
+- In-app APK downloader with progress bar; files keep stable filenames so updates replace the previous file
+- Automatic Android package installer launch after download completes
+- Native dark neon cyan/violet interface with a custom adaptive icon
 
-- Katalog diambil live dari `https://lightkrusher.github.io/light-krusher-shizuku-repo/modules.json` dan di-cache offline.
-- **Total unduhan** ditampilkan di panel atas (di atas daftar modul).
-- **Jumlah unduhan per modul** tampil di setiap kartu dan sheet detail, diambil dari statistik aset `.apk` GitHub Releases semua versi.
-- Pencarian nama, tag, versi, dan deskripsi modul.
-- Bottom sheet detail: deskripsi, versi, ukuran, tanggal update, kebutuhan perangkat, penulis, link sumber GitHub, dan changelog tiap versi.
-- Unduh APK dengan progress bar; file disimpan dengan nama tetap sehingga update menimpa file lama.
-- Setelah unduhan selesai, installer Android langsung dibuka (minta izin "Instal aplikasi tidak dikenal" bila belum aktif).
-- Tema gelap neon cyan/violet khas LIGHT Repo dengan ikon adaptive sendiri.
+## Notes
 
-## Build
-
-```bash
-./gradlew :app:assembleRelease --stacktrace
-```
-
-- `compileSdk` / `targetSdk` 35, `minSdk` 26 (Android 8.0+).
-- Kotlin 2.0.20, AGP 8.6.1, Compose BOM 2024.09.02, Java 17.
-
-Workflow GitHub Actions `.github/workflows/build-apk.yml` otomatis:
-1. Build release APK.
-2. Zipalign + sign dengan release keystore dari secrets (`RELEASE_KEYSTORE`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`).
-3. Upload artifact dan publish ke GitHub Releases sebagai `LIGHT-Repo-v<version>.apk`.
-
-## Sumber data
-
-- Katalog: `https://lightkrusher.github.io/light-krusher-shizuku-repo/modules.json`
-- Statistik unduhan: `https://api.github.com/repos/LIGHTKRUSHER/<repo>/releases` (menjumlahkan `download_count` aset `.apk`).
+- **Requirements:** Android 8.0+ (API 26+).
+- **Catalog source:** [lightkrusher.github.io/light-krusher-shizuku-repo](https://lightkrusher.github.io/light-krusher-shizuku-repo/).
+- **Download stats:** Counts reflect APK asset downloads on GitHub Releases across all versions.
+- **Signing:** APK releases are signed with the LIGHT release key.
+- **Push notifications:** Update push notifications are not included in v1.0.0.
+- **Downloads:** Get the latest APK from [GitHub Releases](https://github.com/LIGHTKRUSHER/LIGHT-REPO/releases/latest).
