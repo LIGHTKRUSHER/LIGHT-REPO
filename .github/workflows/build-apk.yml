@@ -1,0 +1,127 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish an APK release after a successful build
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: Build APK (release)
+        run: gradle :app:assembleRelease --stacktrace
+
+      - name: Read app version
+        id: ver
+        run: |
+          VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare APK
+        run: |
+          cp app/build/outputs/apk/release/app-release-unsigned.apk \
+            "LIGHT-Repo-v${{ steps.ver.outputs.version }}-unsigned.apk"
+          ls -lh "LIGHT-Repo-v${{ steps.ver.outputs.version }}-unsigned.apk"
+
+      - name: Decode release keystore from secret (base64)
+        env:
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+        run: |
+          printf '%s' "$RELEASE_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release-keystore.jks"
+          echo "Keystore release didekode ke $RUNNER_TEMP/release-keystore.jks"
+
+      - name: Sign APK with release keystore
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -e
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS_DIR=$(ls -d "$SDK_DIR"/build-tools/* 2>/dev/null | sort -V | tail -n 1 || true)
+          APK="LIGHT-Repo-v${{ steps.ver.outputs.version }}.apk"
+          mkdir -p output
+          "$BUILD_TOOLS_DIR/zipalign" -f -p 4 \
+            "LIGHT-Repo-v${{ steps.ver.outputs.version }}-unsigned.apk" output/aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks "$RUNNER_TEMP/release-keystore.jks" \
+            --ks-key-alias "$RELEASE_KEY_ALIAS" \
+            --ks-pass pass:"$RELEASE_KEYSTORE_PASSWORD" \
+            --key-pass pass:"$RELEASE_KEY_PASSWORD" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$APK" \
+            output/aligned.apk
+          rm -f output/aligned.apk output/*.idsig \
+            "LIGHT-Repo-v${{ steps.ver.outputs.version }}-unsigned.apk"
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs "$APK" | head -20
+          "$BUILD_TOOLS_DIR/aapt2" dump badging "$APK" | grep -E 'package:|application-label:|sdkVersion:|targetSdkVersion:' || true
+          ls -lh "$APK"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LIGHT-Repo-apk
+          path: LIGHT-Repo-v${{ steps.ver.outputs.version }}.apk
+
+  publish:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: LIGHT-Repo-apk
+          path: release
+
+      - name: Publish Release APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.build.outputs.version }}
+          name: LIGHT Repo v${{ needs.build.outputs.version }}
+          allowUpdates: true
+          body: |
+            ## LIGHT Repo v${{ needs.build.outputs.version }}
+
+            Katalog APK native untuk **LIGHT Krusher Shizuku Repo** — Kotlin + Jetpack Compose, tanpa HTML/WebView.
+
+            ### Fitur
+            - Daftar modul/APK langsung dari `modules.json` situs + cache offline
+            - Total unduhan di bagian atas dan jumlah unduhan tiap modul (statistik GitHub Releases)
+            - Pencarian modul, detail, kebutuhan perangkat, dan changelog tiap versi
+            - Unduh APK dengan progress bar, nama file tetap, lalu installer Android terbuka otomatis
+            - Tema gelap neon cyan/violet khas LIGHT Repo
+
+            ### Aset
+            - `LIGHT-Repo-v${{ needs.build.outputs.version }}.apk` — Android 8.0+ (API 26+), ditandatangani release key LIGHT.
+          files: release/LIGHT-Repo-v${{ needs.build.outputs.version }}.apk

@@ -1,0 +1,158 @@
+package com.lightkrusher.repo
+
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.URI
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+data class ChangelogEntry(
+    val version: String,
+    val date: String,
+    val changes: List<String>,
+)
+
+data class ModuleItem(
+    val id: String,
+    val source: String,
+    val name: String,
+    val category: String,
+    val version: String,
+    val subtitle: String,
+    val description: String,
+    val author: String,
+    val size: String,
+    val updated: String,
+    val requires: String,
+    val tags: List<String>,
+    val file: String,
+    val downloads: Long,
+    val changelog: List<ChangelogEntry>,
+) {
+    val badgeLetter: String
+        get() = name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "L"
+
+    val accentIndex: Int
+        get() = (id.hashCode() and 0x7fffffff) % 5
+
+    val hasDownload: Boolean
+        get() = file.isNotBlank()
+}
+
+object CatalogParser {
+    const val BASE_URL = "https://lightkrusher.github.io/light-krusher-shizuku-repo/"
+    const val CATALOG_URL = BASE_URL + "modules.json"
+
+    fun parse(json: String): List<ModuleItem> {
+        val root = JSONArray(json)
+        val result = ArrayList<ModuleItem>(root.length())
+        for (i in 0 until root.length()) {
+            val obj = root.optJSONObject(i) ?: continue
+            val fallbackId = "module-$i"
+            val id = obj.optString("id").ifBlank { fallbackId }
+            val tags = obj.optJSONArray("tags").stringList()
+            val changelog = obj.optJSONArray("changelog").changelogList()
+            result += ModuleItem(
+                id = id,
+                source = obj.optString("source").trim(),
+                name = obj.optString("name").ifBlank { id },
+                category = obj.optString("category").ifBlank { "apk" }.lowercase(),
+                version = obj.optString("version"),
+                subtitle = obj.optString("subtitle"),
+                description = obj.optString("description"),
+                author = obj.optString("author").ifBlank { "LIGHT Krusher" },
+                size = obj.optString("size"),
+                updated = obj.optString("updated"),
+                requires = obj.optString("requires"),
+                tags = tags,
+                file = obj.optString("file"),
+                downloads = obj.optLong("downloads", 0L).coerceAtLeast(0L),
+                changelog = changelog,
+            )
+        }
+        return result
+    }
+
+    private fun JSONArray?.stringList(): List<String> {
+        if (this == null) return emptyList()
+        val out = ArrayList<String>(length())
+        for (i in 0 until length()) {
+            val value = optString(i)
+            if (value.isNotBlank()) out += value
+        }
+        return out
+    }
+
+    private fun JSONArray?.changelogList(): List<ChangelogEntry> {
+        if (this == null) return emptyList()
+        val out = ArrayList<ChangelogEntry>(length())
+        for (i in 0 until length()) {
+            val entry = optJSONObject(i) ?: continue
+            val changes = entry.optJSONArray("changes").stringList()
+            if (changes.isEmpty() && entry.optString("version").isBlank()) continue
+            out += ChangelogEntry(
+                version = entry.optString("version"),
+                date = entry.optString("date"),
+                changes = changes,
+            )
+        }
+        return out
+    }
+
+    fun resolveUrl(path: String): String {
+        if (path.isBlank()) return ""
+        if (path.startsWith("http://") || path.startsWith("https://")) return path
+        return try {
+            URI(BASE_URL).resolve(path).toString()
+        } catch (_: Exception) {
+            path
+        }
+    }
+
+    fun fileNameFor(module: ModuleItem): String {
+        val raw = module.file
+            .substringBefore('?')
+            .substringBefore('#')
+            .substringAfterLast('/')
+        val clean = raw.replace(Regex("[^A-Za-z0-9._-]"), "_").trim('.')
+        return if (clean.isBlank()) "${module.id}.apk" else clean
+    }
+
+    fun categoryLabel(category: String): String = when (category.lowercase()) {
+        "apk" -> "APK"
+        "plugin" -> "Plugin"
+        "script" -> "Script"
+        "tweak" -> "Tweak"
+        else -> category.replaceFirstChar { it.uppercase() }
+    }
+
+    fun formatDate(raw: String): String {
+        if (raw.isBlank()) return ""
+        return try {
+            val date = LocalDate.parse(raw)
+            val formatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale("id", "ID"))
+            date.format(formatter)
+        } catch (_: Exception) {
+            raw
+        }
+    }
+
+    fun formatCount(value: Long): String {
+        val n = value.coerceAtLeast(0L)
+        return when {
+            n >= 1_000_000L -> String.format(Locale.US, "%.1f jt", n / 1_000_000.0).replace('.', ',')
+            n >= 10_000L -> String.format(Locale.US, "%.1f rb", n / 1_000.0).replace('.', ',')
+            else -> String.format(Locale("id", "ID"), "%,d", n)
+        }
+    }
+
+    fun formatBytes(bytes: Long): String {
+        if (bytes <= 0L) return "0 B"
+        val kb = 1024.0
+        if (bytes < kb) return "$bytes B"
+        val mb = bytes / kb / kb
+        if (mb >= 1.0) return String.format(Locale.US, "%.1f MB", mb)
+        return String.format(Locale.US, "%.0f KB", bytes / kb)
+    }
+}
