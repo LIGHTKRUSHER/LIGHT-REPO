@@ -1,0 +1,85 @@
+<resources>
+    <string name="app_name">LIGHT Repo</string>
+
+    <!-- Header & stats -->
+    <string name="header_subtitle">Katalog APK Shizuku · LIGHT Krusher</string>
+    <string name="refresh_cd">Muat ulang</string>
+    <string name="total_downloads_label">TOTAL UNDUHAN</string>
+    <string name="downloads_unit">unduhan</string>
+    <string name="downloads_source">Dari GitHub Releases · semua versi</string>
+    <string name="module_label">MODUL</string>
+    <string name="apk_label">APK</string>
+    <string name="source_official">Sumber resmi LIGHT</string>
+    <string name="download_count">%1$s unduhan</string>
+
+    <!-- Search & list -->
+    <string name="search_placeholder">Cari modul, tag, atau versi...</string>
+    <string name="clear_search_cd">Hapus pencarian</string>
+    <string name="category_all">Semua</string>
+    <string name="modules_title">Daftar Modul</string>
+    <string name="search_results_count">%1$d hasil untuk %2$s</string>
+    <string name="catalog_count">%1$d dari %2$d</string>
+    <string name="module_count">%1$d modul</string>
+    <string name="detail_button">Detail</string>
+    <string name="download_button_short">Unduh</string>
+    <string name="footer_stats">%1$s unduhan · %2$d modul APK</string>
+    <string name="footer_version">LIGHT Repo v%1$s · Native Jetpack Compose</string>
+    <string name="footer_source">Sumber: github.com/LIGHTKRUSHER</string>
+
+    <!-- States & errors -->
+    <string name="error_banner_cache">Gagal memperbarui · menampilkan cache</string>
+    <string name="error_banner_load">Gagal memuat katalog</string>
+    <string name="retry_short">Coba</string>
+    <string name="retry_button">Coba lagi</string>
+    <string name="loading_catalog">Mengambil katalog dari GitHub...</string>
+    <string name="error_load_title">Katalog belum bisa dimuat</string>
+    <string name="empty_title">Nggak ada modul yang cocok</string>
+    <string name="empty_subtitle_query">Coba kata kunci lain atau reset pencarian.</string>
+    <string name="empty_subtitle_filter">Coba reset filter.</string>
+    <string name="reset_search">Reset pencarian</string>
+
+    <!-- Detail sheet -->
+    <string name="close_cd">Tutup</string>
+    <string name="changelog_title">CHANGELOG</string>
+    <string name="changelog_subtitle">Riwayat versi dari GitHub Releases</string>
+    <string name="info_version">Versi</string>
+    <string name="info_size">Ukuran</string>
+    <string name="info_updated">Diperbarui</string>
+    <string name="info_device">Perangkat</string>
+    <string name="info_author">Penulis</string>
+    <string name="info_source">Sumber</string>
+    <string name="open_link">Buka ↗</string>
+    <string name="latest_label">TERBARU</string>
+    <string name="changelog_empty">Tidak ada catatan perubahan.</string>
+    <string name="download_apk_with_size">Unduh APK · %1$s</string>
+    <string name="download_apk">Unduh APK</string>
+    <string name="installer_note">Installer Android langsung terbuka setelah unduhan selesai.</string>
+
+    <!-- Download states -->
+    <string name="downloading">Mengunduh...</string>
+    <string name="downloading_percent">Mengunduh %1$s</string>
+    <string name="ready_to_install">Siap dipasang · %1$s</string>
+    <string name="install_apk">Install APK</string>
+    <string name="retry_compact">Ulangi</string>
+    <string name="download_again">Unduh ulang</string>
+    <string name="download_failed">Gagal: %1$s</string>
+    <string name="retry_download_compact">Coba lagi</string>
+    <string name="retry_download">Coba unduh lagi</string>
+
+    <!-- Install & toasts -->
+    <string name="toast_allow_install">Izinkan instalasi dari LIGHT Repo dulu ya</string>
+    <string name="toast_apk_not_ready">File APK belum siap, unduh ulang ya</string>
+    <string name="toast_installer_failed">Gagal membuka installer: %1$s</string>
+    <string name="toast_browser_failed">Tidak bisa membuka browser</string>
+    <string name="unknown_error">tidak diketahui</string>
+
+    <!-- ViewModel errors -->
+    <string name="error_empty_catalog">Katalog kosong</string>
+    <string name="error_load_catalog">Gagal memuat katalog</string>
+    <string name="error_file_unavailable">File modul belum tersedia</string>
+    <string name="error_http">Server membalas HTTP %1$d</string>
+    <string name="error_empty_file">File kosong</string>
+    <string name="error_timeout">Koneksi timeout, coba lagi</string>
+    <string name="error_no_internet">Tidak ada koneksi internet</string>
+    <string name="error_download_failed">Gagal mengunduh</string>
+</resources>

@@ -133,7 +133,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
                     fetchText("${CatalogParser.CATALOG_URL}?t=${System.currentTimeMillis()}")
                 }
                 val items = withContext(Dispatchers.Default) { CatalogParser.parse(raw) }
-                if (items.isEmpty()) throw IllegalStateException("Katalog kosong")
+                if (items.isEmpty()) throw IllegalStateException(app.getString(R.string.error_empty_catalog))
                 val now = System.currentTimeMillis()
                 withContext(Dispatchers.IO) {
                     catalogFile.writeText(raw, Charsets.UTF_8)
@@ -157,7 +157,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
                     it.copy(
                         loading = false,
                         refreshing = false,
-                        error = e.message?.takeIf { msg -> msg.isNotBlank() } ?: "Gagal memuat katalog",
+                        error = e.message?.takeIf { msg -> msg.isNotBlank() } ?: app.getString(R.string.error_load_catalog),
                         fromCache = it.modules.isNotEmpty(),
                     )
                 }
@@ -237,7 +237,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
         if (_download.value is DownloadState.Running) return
         val url = CatalogParser.resolveUrl(module.file)
         if (url.isBlank()) {
-            _download.value = DownloadState.Failed(module.id, "File modul belum tersedia")
+            _download.value = DownloadState.Failed(module.id, app.getString(R.string.error_file_unavailable))
             return
         }
 
@@ -263,7 +263,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
                     }
                     try {
                         val code = conn.responseCode
-                        if (code !in 200..299) throw IllegalStateException("Server membalas HTTP $code")
+                        if (code !in 200..299) throw IllegalStateException(app.getString(R.string.error_http, code))
                         val total = conn.contentLengthLong.takeIf { it > 0L } ?: 0L
                         var downloaded = 0L
                         var lastProgress = -2f
@@ -299,7 +299,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
                                 }
                             }
                         }
-                        if (downloaded <= 0L) throw IllegalStateException("File kosong")
+                        if (downloaded <= 0L) throw IllegalStateException(app.getString(R.string.error_empty_file))
 
                         // Nama file tetap: timpa file lama dengan isi rilis terbaru.
                         if (target.exists()) target.delete()
@@ -322,9 +322,9 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
             } catch (e: Exception) {
                 withContext(Dispatchers.IO) { if (temp.exists()) temp.delete() }
                 val message = when (e) {
-                    is SocketTimeoutException -> "Koneksi timeout, coba lagi"
-                    is UnknownHostException -> "Tidak ada koneksi internet"
-                    else -> e.message?.takeIf { it.isNotBlank() } ?: "Gagal mengunduh"
+                    is SocketTimeoutException -> app.getString(R.string.error_timeout)
+                    is UnknownHostException -> app.getString(R.string.error_no_internet)
+                    else -> e.message?.takeIf { it.isNotBlank() } ?: app.getString(R.string.error_download_failed)
                 }
                 _download.value = DownloadState.Failed(module.id, message)
             }
@@ -352,7 +352,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
         }
         return try {
             val code = conn.responseCode
-            if (code !in 200..299) throw IllegalStateException("Server membalas HTTP $code")
+            if (code !in 200..299) throw IllegalStateException(app.getString(R.string.error_http, code))
             conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
         } finally {
             conn.disconnect()

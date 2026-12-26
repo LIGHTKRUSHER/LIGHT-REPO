@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -114,7 +115,7 @@ fun RepoApp(vm: CatalogViewModel = viewModel()) {
         if (canInstallPackages(context)) {
             launchApkInstaller(context, done.path)
         } else {
-            Toast.makeText(context, "Izinkan instalasi dari LIGHT Repo dulu ya", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.getString(R.string.toast_allow_install), Toast.LENGTH_LONG).show()
             openInstallPermission(context)
         }
     }
@@ -167,7 +168,7 @@ fun RepoApp(vm: CatalogViewModel = viewModel()) {
                 when {
                     catalog.loading && catalog.modules.isEmpty() -> LoadingView()
                     catalog.modules.isEmpty() -> ErrorView(
-                        message = catalog.error ?: "Katalog belum bisa dimuat",
+                        message = catalog.error ?: stringResource(R.string.error_load_catalog),
                         onRetry = vm::refresh,
                     )
                     else -> CatalogList(
@@ -265,7 +266,7 @@ private fun AppHeader(
                 )
             }
             Text(
-                text = "Katalog APK Shizuku · LIGHT Krusher",
+                text = stringResource(R.string.header_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = RepoMuted,
                 maxLines = 1,
@@ -286,7 +287,7 @@ private fun AppHeader(
             } else {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = "Muat ulang",
+                    contentDescription = stringResource(R.string.refresh_cd),
                     tint = RepoTextSoft,
                     modifier = Modifier.size(22.dp),
                 )
@@ -325,7 +326,7 @@ private fun StatsStrip(
                 )
                 Spacer(Modifier.width(5.dp))
                 Text(
-                    text = "TOTAL UNDUHAN",
+                    text = stringResource(R.string.total_downloads_label),
                     style = MaterialTheme.typography.labelSmall,
                     color = RepoMuted,
                     letterSpacing = 0.7.sp,
@@ -341,7 +342,7 @@ private fun StatsStrip(
                 )
                 Spacer(Modifier.width(5.dp))
                 Text(
-                    text = "unduhan",
+                    text = stringResource(R.string.downloads_unit),
                     style = MaterialTheme.typography.labelSmall,
                     color = RepoMuted,
                     modifier = Modifier.padding(bottom = 3.dp),
@@ -358,7 +359,7 @@ private fun StatsStrip(
                 }
             }
             Text(
-                text = "Dari GitHub Releases · semua versi",
+                text = stringResource(R.string.downloads_source),
                 style = MaterialTheme.typography.labelSmall,
                 color = RepoMuted,
                 maxLines = 1,
@@ -376,7 +377,7 @@ private fun StatsStrip(
             horizontalAlignment = Alignment.End,
         ) {
             Text(
-                text = "MODUL",
+                text = stringResource(R.string.module_label),
                 style = MaterialTheme.typography.labelSmall,
                 color = RepoMuted,
                 letterSpacing = 0.7.sp,
@@ -391,14 +392,14 @@ private fun StatsStrip(
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = "APK",
+                    text = stringResource(R.string.apk_label),
                     style = MaterialTheme.typography.labelSmall,
                     color = RepoCyanBright,
                     modifier = Modifier.padding(bottom = 3.dp),
                 )
             }
             Text(
-                text = "Sumber resmi LIGHT",
+                text = stringResource(R.string.source_official),
                 style = MaterialTheme.typography.labelSmall,
                 color = RepoMuted,
                 maxLines = 1,
@@ -428,7 +429,7 @@ private fun SearchAndFilters(
             modifier = Modifier.fillMaxWidth(),
             placeholder = {
                 Text(
-                    text = "Cari modul, tag, atau versi...",
+                    text = stringResource(R.string.search_placeholder),
                     style = MaterialTheme.typography.bodyMedium,
                     color = RepoMuted,
                 )
@@ -449,7 +450,7 @@ private fun SearchAndFilters(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Hapus pencarian",
+                            contentDescription = stringResource(R.string.clear_search_cd),
                             tint = RepoMuted,
                             modifier = Modifier.size(17.dp),
                         )
@@ -481,7 +482,7 @@ private fun SearchAndFilters(
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                CategoryFilterChip("Semua", selectedCategory == "all") {
+                CategoryFilterChip(stringResource(R.string.category_all), selectedCategory == "all") {
                     onSelectCategory("all")
                 }
                 categories.forEach { category ->
@@ -552,9 +553,9 @@ private fun CatalogList(
             ) {
                 Text(
                     text = if (query.isNotBlank()) {
-                        "${filtered.size} hasil untuk \"${query.trim()}\""
+                        stringResource(R.string.search_results_count, filtered.size, query.trim())
                     } else {
-                        "Daftar Modul"
+                        stringResource(R.string.modules_title)
                     },
                     style = MaterialTheme.typography.titleSmall,
                     color = RepoTextSoft,
@@ -564,7 +565,11 @@ private fun CatalogList(
                 )
                 if (catalog.modules.isNotEmpty()) {
                     Text(
-                        text = if (query.isBlank()) "${filtered.size} dari ${catalog.modules.size}" else "${catalog.modules.size} modul",
+                        text = if (query.isBlank()) {
+                            stringResource(R.string.catalog_count, filtered.size, catalog.modules.size)
+                        } else {
+                            stringResource(R.string.module_count, catalog.modules.size)
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = RepoMuted,
                     )
@@ -726,7 +731,7 @@ private fun ModuleCard(
                     contentPadding = PaddingValues(horizontal = 9.dp),
                 ) {
                     Text(
-                        text = "Detail",
+                        text = stringResource(R.string.detail_button),
                         style = MaterialTheme.typography.labelMedium,
                         color = RepoTextSoft,
                     )
@@ -752,7 +757,7 @@ private fun ModuleCard(
                     )
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        text = "Unduh",
+                        text = stringResource(R.string.download_button_short),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                     )
@@ -784,7 +789,7 @@ private fun CacheErrorBanner(
         Spacer(Modifier.width(9.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = if (fromCache) "Gagal memperbarui · menampilkan cache" else "Gagal memuat katalog",
+                text = stringResource(if (fromCache) R.string.error_banner_cache else R.string.error_banner_load),
                 style = MaterialTheme.typography.labelMedium,
                 color = RepoDanger,
             )
@@ -797,7 +802,7 @@ private fun CacheErrorBanner(
             )
         }
         TextButton(onClick = onRetry, contentPadding = PaddingValues(horizontal = 10.dp)) {
-            Text("Coba", style = MaterialTheme.typography.labelMedium, color = RepoCyanBright)
+            Text(stringResource(R.string.retry_short), style = MaterialTheme.typography.labelMedium, color = RepoCyanBright)
         }
     }
 }
@@ -823,7 +828,7 @@ private fun LoadingView() {
             )
             Spacer(Modifier.height(14.dp))
             Text(
-                text = "Mengambil katalog dari GitHub...",
+                text = stringResource(R.string.loading_catalog),
                 style = MaterialTheme.typography.bodySmall,
                 color = RepoMuted,
             )
@@ -860,7 +865,7 @@ private fun ErrorView(
             }
             Spacer(Modifier.height(14.dp))
             Text(
-                text = "Katalog belum bisa dimuat",
+                text = stringResource(R.string.error_load_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = RepoText,
             )
@@ -886,7 +891,7 @@ private fun ErrorView(
                     modifier = Modifier.size(17.dp),
                 )
                 Spacer(Modifier.width(7.dp))
-                Text("Coba lagi", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.retry_button), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -911,20 +916,20 @@ private fun EmptyResult(
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            text = "Nggak ada modul yang cocok",
+            text = stringResource(R.string.empty_title),
             style = MaterialTheme.typography.titleSmall,
             color = RepoText,
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = if (query.isNotBlank()) "Coba kata kunci lain atau reset pencarian." else "Coba reset filter.",
+            text = stringResource(if (query.isNotBlank()) R.string.empty_subtitle_query else R.string.empty_subtitle_filter),
             style = MaterialTheme.typography.bodySmall,
             color = RepoMuted,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onReset) {
-            Text("Reset pencarian", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.reset_search), style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -957,7 +962,7 @@ private fun CatalogFooter(
                 )
                 Spacer(Modifier.width(5.dp))
                 Text(
-                    text = "${CatalogParser.formatCount(totalDownloads)} unduhan · $moduleCount modul APK",
+                    text = stringResource(R.string.footer_stats, CatalogParser.formatCount(totalDownloads), moduleCount),
                     style = MaterialTheme.typography.labelSmall,
                     color = RepoTextSoft,
                 )
@@ -965,13 +970,13 @@ private fun CatalogFooter(
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "LIGHT Repo v${BuildConfig.VERSION_NAME} · Native Jetpack Compose",
+            text = stringResource(R.string.footer_version, BuildConfig.VERSION_NAME),
             style = MaterialTheme.typography.labelSmall,
             color = RepoMuted,
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            text = "Sumber: github.com/LIGHTKRUSHER",
+            text = stringResource(R.string.footer_source),
             style = MaterialTheme.typography.labelSmall,
             color = RepoMuted,
         )

@@ -3,6 +3,7 @@ package com.lightkrusher.repo
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URI
+import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -127,11 +128,17 @@ object CatalogParser {
         else -> category.replaceFirstChar { it.uppercase() }
     }
 
+    private fun isIndonesian(locale: Locale): Boolean {
+        val lang = locale.language.lowercase(Locale.ROOT)
+        return lang == "in" || lang == "id"
+    }
+
     fun formatDate(raw: String): String {
         if (raw.isBlank()) return ""
         return try {
             val date = LocalDate.parse(raw)
-            val formatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale("id", "ID"))
+            val locale = if (isIndonesian(Locale.getDefault())) Locale("id", "ID") else Locale.ENGLISH
+            val formatter = DateTimeFormatter.ofPattern("d MMM yyyy", locale)
             date.format(formatter)
         } catch (_: Exception) {
             raw
@@ -140,10 +147,19 @@ object CatalogParser {
 
     fun formatCount(value: Long): String {
         val n = value.coerceAtLeast(0L)
+        val indonesian = isIndonesian(Locale.getDefault())
+        val locale = if (indonesian) Locale("id", "ID") else Locale.ENGLISH
+        val decimalSeparator = if (indonesian) ',' else '.'
         return when {
-            n >= 1_000_000L -> String.format(Locale.US, "%.1f jt", n / 1_000_000.0).replace('.', ',')
-            n >= 10_000L -> String.format(Locale.US, "%.1f rb", n / 1_000.0).replace('.', ',')
-            else -> String.format(Locale("id", "ID"), "%,d", n)
+            n >= 1_000_000L -> {
+                val num = String.format(Locale.US, "%.1f", n / 1_000_000.0).replace('.', decimalSeparator)
+                if (indonesian) "$num jt" else "${num}M"
+            }
+            n >= 10_000L -> {
+                val num = String.format(Locale.US, "%.1f", n / 1_000.0).replace('.', decimalSeparator)
+                if (indonesian) "$num rb" else "${num}K"
+            }
+            else -> NumberFormat.getIntegerInstance(locale).format(n)
         }
     }
 

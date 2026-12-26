@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -119,7 +120,7 @@ fun ModuleDetailSheet(
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
-                                text = "${CatalogParser.formatCount(downloads)} unduhan",
+                                text = stringResource(R.string.download_count, CatalogParser.formatCount(downloads)),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = RepoTextSoft,
                                 maxLines = 1,
@@ -133,7 +134,7 @@ fun ModuleDetailSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Tutup",
+                        contentDescription = stringResource(R.string.close_cd),
                         tint = RepoMuted,
                         modifier = Modifier.size(20.dp),
                     )
@@ -218,9 +219,9 @@ fun ModuleDetailSheet(
                             Spacer(Modifier.width(7.dp))
                             Text(
                                 text = if (module.size.isNotBlank()) {
-                                    "Unduh APK · ${module.size}"
+                                    stringResource(R.string.download_apk_with_size, module.size)
                                 } else {
-                                    "Unduh APK"
+                                    stringResource(R.string.download_apk)
                                 },
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
@@ -228,7 +229,7 @@ fun ModuleDetailSheet(
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "Installer Android langsung terbuka setelah unduhan selesai.",
+                            text = stringResource(R.string.installer_note),
                             style = MaterialTheme.typography.labelSmall,
                             color = RepoMuted,
                         )
@@ -241,7 +242,10 @@ fun ModuleDetailSheet(
 
             if (module.changelog.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
-                SectionTitle(title = "CHANGELOG", subtitle = "Riwayat versi dari GitHub Releases")
+                SectionTitle(
+                    title = stringResource(R.string.changelog_title),
+                    subtitle = stringResource(R.string.changelog_subtitle),
+                )
                 Spacer(Modifier.height(8.dp))
                 module.changelog.forEachIndexed { index, entry ->
                     ChangelogCard(entry = entry, latest = index == 0)
@@ -267,24 +271,24 @@ private fun InfoCard(
             .border(1.dp, RepoOutlineSoft, RoundedCornerShape(16.dp))
             .padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
-        InfoRow(label = "Versi", value = module.version.ifBlank { "-" })
+        InfoRow(label = stringResource(R.string.info_version), value = module.version.ifBlank { "-" })
         InfoDivider()
-        InfoRow(label = "Ukuran", value = module.size.ifBlank { "-" })
+        InfoRow(label = stringResource(R.string.info_size), value = module.size.ifBlank { "-" })
         InfoDivider()
         InfoRow(
-            label = "Diperbarui",
+            label = stringResource(R.string.info_updated),
             value = CatalogParser.formatDate(module.updated).ifBlank { "-" },
         )
         if (module.requires.isNotBlank()) {
             InfoDivider()
-            InfoRow(label = "Perangkat", value = module.requires)
+            InfoRow(label = stringResource(R.string.info_device), value = module.requires)
         }
         InfoDivider()
-        InfoRow(label = "Penulis", value = module.author.ifBlank { "LIGHT Krusher" })
+        InfoRow(label = stringResource(R.string.info_author), value = module.author.ifBlank { "LIGHT Krusher" })
         if (module.source.isNotBlank()) {
             InfoDivider()
             InfoRow(
-                label = "Sumber",
+                label = stringResource(R.string.info_source),
                 value = module.source,
                 accent = true,
                 onClick = { onOpenSource(module) },
@@ -323,7 +327,7 @@ private fun InfoRow(
         if (onClick != null) {
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "Buka ↗",
+                text = stringResource(R.string.open_link),
                 style = MaterialTheme.typography.labelSmall,
                 color = RepoCyan,
             )
@@ -401,7 +405,7 @@ private fun ChangelogCard(
             )
             if (latest) {
                 Text(
-                    text = "TERBARU",
+                    text = stringResource(R.string.latest_label),
                     style = MaterialTheme.typography.labelSmall,
                     color = RepoGreen,
                     letterSpacing = 0.5.sp,
@@ -416,7 +420,7 @@ private fun ChangelogCard(
         if (entry.changes.isEmpty()) {
             Spacer(Modifier.height(7.dp))
             Text(
-                text = "Tidak ada catatan perubahan.",
+                text = stringResource(R.string.changelog_empty),
                 style = MaterialTheme.typography.bodySmall,
                 color = RepoMuted,
             )

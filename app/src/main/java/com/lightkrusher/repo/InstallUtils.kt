@@ -13,7 +13,7 @@ fun canInstallPackages(context: Context): Boolean =
 
 fun installApkWithPermission(context: Context, path: String) {
     if (!canInstallPackages(context)) {
-        Toast.makeText(context, "Izinkan instalasi dari LIGHT Repo dulu ya", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, context.getString(R.string.toast_allow_install), Toast.LENGTH_LONG).show()
         openInstallPermission(context)
         return
     }
@@ -23,7 +23,7 @@ fun installApkWithPermission(context: Context, path: String) {
 fun launchApkInstaller(context: Context, path: String): Boolean {
     val file = File(path)
     if (!file.exists() || file.length() <= 0L) {
-        Toast.makeText(context, "File APK belum siap, unduh ulang ya", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.toast_apk_not_ready), Toast.LENGTH_SHORT).show()
         return false
     }
     return try {
@@ -37,7 +37,10 @@ fun launchApkInstaller(context: Context, path: String): Boolean {
     } catch (e: Exception) {
         Toast.makeText(
             context,
-            "Gagal membuka installer: ${e.message ?: "tidak diketahui"}",
+            context.getString(
+                R.string.toast_installer_failed,
+                e.message ?: context.getString(R.string.unknown_error),
+            ),
             Toast.LENGTH_LONG,
         ).show()
         false
@@ -67,6 +70,6 @@ fun openExternalUrl(context: Context, url: String) {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
     } catch (_: Exception) {
-        Toast.makeText(context, "Tidak bisa membuka browser", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.toast_browser_failed), Toast.LENGTH_SHORT).show()
     }
 }

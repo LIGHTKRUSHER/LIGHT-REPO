@@ -12,6 +12,7 @@ Native Android catalog app for **LIGHT Krusher Shizuku Repo**, built with Kotlin
 - In-app APK downloader with progress bar; files keep stable filenames so updates replace the previous file
 - Automatic Android package installer launch after download completes
 - Native dark neon cyan/violet interface with a custom adaptive icon
+- Follows the device language: Indonesian on Indonesian system locales, English on all other locales
 
 ## Notes
 
@@ -19,5 +20,5 @@ Native Android catalog app for **LIGHT Krusher Shizuku Repo**, built with Kotlin
 - **Catalog source:** [lightkrusher.github.io/light-krusher-shizuku-repo](https://lightkrusher.github.io/light-krusher-shizuku-repo/).
 - **Download stats:** Counts reflect APK asset downloads on GitHub Releases across all versions.
 - **Signing:** APK releases are signed with the LIGHT release key.
-- **Push notifications:** Update push notifications are not included in v1.0.0.
+- **Push notifications:** Update push notifications are not included yet.
 - **Downloads:** Get the latest APK from [GitHub Releases](https://github.com/LIGHTKRUSHER/LIGHT-REPO/releases/latest).

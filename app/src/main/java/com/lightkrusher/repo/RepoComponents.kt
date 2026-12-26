@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -129,7 +130,7 @@ fun DownloadCount(
         )
         Spacer(Modifier.width(4.dp))
         Text(
-            text = "${CatalogParser.formatCount(count)} unduhan",
+            text = stringResource(R.string.download_count, CatalogParser.formatCount(count)),
             style = MaterialTheme.typography.labelSmall,
             color = color,
             maxLines = 1,
@@ -158,7 +159,7 @@ fun DownloadProgressBlock(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = if (percent.isBlank()) "Mengunduh..." else "Mengunduh $percent",
+                text = if (percent.isBlank()) stringResource(R.string.downloading) else stringResource(R.string.downloading_percent, percent),
                 style = MaterialTheme.typography.labelLarge,
                 color = RepoCyanBright,
                 modifier = Modifier.weight(1f),
@@ -216,7 +217,7 @@ fun DownloadDoneBlock(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "Siap dipasang · ${CatalogParser.formatBytes(done.size)}",
+                text = stringResource(R.string.ready_to_install, CatalogParser.formatBytes(done.size)),
                 style = MaterialTheme.typography.labelMedium,
                 color = RepoGreen,
                 modifier = Modifier.weight(1f),
@@ -249,7 +250,7 @@ fun DownloadDoneBlock(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "Install APK",
+                    text = stringResource(R.string.install_apk),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                 )
@@ -263,7 +264,7 @@ fun DownloadDoneBlock(
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = RepoTextSoft),
             ) {
                 Text(
-                    text = if (compact) "Ulangi" else "Unduh ulang",
+                    text = stringResource(if (compact) R.string.retry_compact else R.string.download_again),
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                 )
@@ -290,7 +291,7 @@ fun DownloadFailedBlock(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "Gagal: ${failed.message}",
+                text = stringResource(R.string.download_failed, failed.message),
                 style = MaterialTheme.typography.labelMedium,
                 color = RepoDanger,
                 modifier = Modifier.weight(1f),
@@ -308,7 +309,7 @@ fun DownloadFailedBlock(
             colors = ButtonDefaults.outlinedButtonColors(contentColor = RepoDanger),
         ) {
             Text(
-                text = if (compact) "Coba lagi" else "Coba unduh lagi",
+                text = stringResource(if (compact) R.string.retry_download_compact else R.string.retry_download),
                 style = MaterialTheme.typography.labelMedium,
             )
         }
