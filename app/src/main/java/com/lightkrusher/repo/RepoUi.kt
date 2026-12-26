@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -35,8 +36,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -80,7 +80,12 @@ fun RepoApp(vm: CatalogViewModel = viewModel()) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val categories = remember(catalog.modules) {
-        catalog.modules.map { it.category }.distinct()
+        CatalogParser.collectCategories(catalog.modules)
+    }
+    val categoryCounts = remember(catalog.modules, categories) {
+        categories.associateWith { category ->
+            catalog.modules.count { category in it.categories }
+        }
     }
     val effectiveCategory = if (selectedCategory == "all" || selectedCategory in categories) {
         selectedCategory
@@ -90,13 +95,14 @@ fun RepoApp(vm: CatalogViewModel = viewModel()) {
     val filtered = remember(catalog.modules, query, effectiveCategory) {
         val q = query.trim().lowercase()
         catalog.modules.filter { module ->
-            val matchCategory = effectiveCategory == "all" || module.category == effectiveCategory
+            val matchCategory = effectiveCategory == "all" || effectiveCategory in module.categories
             val matchQuery = q.isBlank() ||
                 module.name.lowercase().contains(q) ||
                 module.subtitle.lowercase().contains(q) ||
                 module.description.lowercase().contains(q) ||
                 module.version.lowercase().contains(q) ||
                 module.category.lowercase().contains(q) ||
+                module.categories.any { it.contains(q) } ||
                 module.tags.any { it.lowercase().contains(q) }
             matchCategory && matchQuery
         }
@@ -149,14 +155,19 @@ fun RepoApp(vm: CatalogViewModel = viewModel()) {
                 moduleCount = catalog.modules.size,
                 loading = catalog.loading || catalog.statsLoading,
             )
+            if (catalog.modules.isNotEmpty() && categories.isNotEmpty()) {
+                CategoryTabBar(
+                    categories = categories,
+                    counts = categoryCounts,
+                    totalCount = catalog.modules.size,
+                    selectedCategory = effectiveCategory,
+                    onSelectCategory = { selectedCategory = it },
+                )
+            }
             if (catalog.modules.isNotEmpty()) {
                 SearchAndFilters(
                     query = query,
                     onQueryChange = { query = it },
-                    categories = categories,
-                    selectedCategory = effectiveCategory,
-                    onSelectCategory = { selectedCategory = it },
-                    showFilters = categories.size > 1,
                 )
             }
             Box(
@@ -412,10 +423,6 @@ private fun StatsStrip(
 private fun SearchAndFilters(
     query: String,
     onQueryChange: (String) -> Unit,
-    categories: List<String>,
-    selectedCategory: String,
-    onSelectCategory: (String) -> Unit,
-    showFilters: Boolean,
 ) {
     Column(
         modifier = Modifier
@@ -474,48 +481,133 @@ private fun SearchAndFilters(
                 unfocusedPlaceholderColor = RepoMuted,
             ),
         )
-        if (showFilters) {
-            Spacer(Modifier.height(8.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CategoryFilterChip(stringResource(R.string.category_all), selectedCategory == "all") {
-                    onSelectCategory("all")
-                }
-                categories.forEach { category ->
-                    CategoryFilterChip(
-                        label = CatalogParser.categoryLabel(category),
-                        selected = selectedCategory == category,
-                    ) {
-                        onSelectCategory(category)
-                    }
-                }
-            }
-        }
     }
 }
 
 @Composable
-private fun CategoryFilterChip(
+private fun CategoryTabBar(
+    categories: List<String>,
+    counts: Map<String, Int>,
+    totalCount: Int,
+    selectedCategory: String,
+    onSelectCategory: (String) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(top = 12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.category_section_label),
+            style = MaterialTheme.typography.labelSmall,
+            color = RepoMuted,
+            letterSpacing = 1.1.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            CategoryTab(
+                label = stringResource(R.string.category_all),
+                count = totalCount,
+                selected = selectedCategory == "all",
+                onClick = { onSelectCategory("all") },
+            )
+            categories.forEach { category ->
+                CategoryTab(
+                    label = categoryTitle(category),
+                    count = counts[category] ?: 0,
+                    selected = selectedCategory == category,
+                    onClick = { onSelectCategory(category) },
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        0f to RepoOutline.copy(alpha = 0.9f),
+                        1f to Color.Transparent,
+                    )
+                ),
+        )
+    }
+}
+
+@Composable
+private fun categoryTitle(category: String): String {
+    val res = CatalogParser.categoryTitleRes(category)
+    return if (res != 0) stringResource(res) else category.replaceFirstChar { it.uppercase() }
+}
+
+@Composable
+private fun CategoryTab(
     label: String,
+    count: Int,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-        shape = RoundedCornerShape(10.dp),
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = RepoSurfaceVariant,
-            labelColor = RepoTextSoft,
-            selectedContainerColor = Color(0xFF0B3445),
-            selectedLabelColor = RepoCyanBright,
-        ),
+    val shape = RoundedCornerShape(
+        topStart = 10.dp,
+        topEnd = 10.dp,
+        bottomStart = 4.dp,
+        bottomEnd = 4.dp,
     )
+    Column(
+        modifier = Modifier
+            .clip(shape)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .background(if (selected) RepoCyan.copy(alpha = 0.09f) else Color.Transparent)
+            .padding(horizontal = 11.dp, vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) RepoCyanBright else RepoTextSoft,
+                maxLines = 1,
+            )
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(if (selected) RepoCyan.copy(alpha = 0.22f) else RepoSurfaceVariant)
+                    .padding(horizontal = 6.dp, vertical = 1.dp),
+            ) {
+                Text(
+                    text = count.toString(),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (selected) RepoCyanBright else RepoMuted,
+                )
+            }
+        }
+        Spacer(Modifier.height(5.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(2.dp)
+                .clip(CircleShape)
+                .background(
+                    if (selected) {
+                        Brush.horizontalGradient(listOf(RepoCyan, RepoPurple))
+                    } else {
+                        Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
+                    }
+                ),
+        )
+    }
 }
 
 @Composable

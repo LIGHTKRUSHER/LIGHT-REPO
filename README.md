@@ -7,6 +7,7 @@ Native Android catalog app for **LIGHT Krusher Shizuku Repo**, built with Kotlin
 - Live module catalog synced from the official LIGHT Krusher Shizuku Repo catalog, with offline cache
 - Total download counter displayed at the top of the catalog
 - Per-module download counts on every module card and detail sheet, based on GitHub Releases APK asset statistics
+- Magisk-style category tab bar above the catalog with live module counts (Shizuku, Performance, Tools, Optional Root, Catalog)
 - Search across module names, tags, versions, and descriptions
 - Module detail sheet with description, version, size, update date, device requirements, author, source link, and per-version changelog
 - In-app APK downloader with progress bar; files keep stable filenames so updates replace the previous file

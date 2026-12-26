@@ -19,6 +19,7 @@ data class ModuleItem(
     val source: String,
     val name: String,
     val category: String,
+    val categories: List<String>,
     val version: String,
     val subtitle: String,
     val description: String,
@@ -54,11 +55,18 @@ object CatalogParser {
             val id = obj.optString("id").ifBlank { fallbackId }
             val tags = obj.optJSONArray("tags").stringList()
             val changelog = obj.optJSONArray("changelog").changelogList()
+            val baseCategory = obj.optString("category").ifBlank { "apk" }.lowercase()
+            val categories = obj.optJSONArray("categories").stringList()
+                .map { it.trim().lowercase() }
+                .filter { it.isNotBlank() }
+                .distinct()
+                .ifEmpty { listOf(baseCategory) }
             result += ModuleItem(
                 id = id,
                 source = obj.optString("source").trim(),
                 name = obj.optString("name").ifBlank { id },
-                category = obj.optString("category").ifBlank { "apk" }.lowercase(),
+                category = baseCategory,
+                categories = categories,
                 version = obj.optString("version"),
                 subtitle = obj.optString("subtitle"),
                 description = obj.optString("description"),
@@ -126,6 +134,25 @@ object CatalogParser {
         "script" -> "Script"
         "tweak" -> "Tweak"
         else -> category.replaceFirstChar { it.uppercase() }
+    }
+
+    private val CATEGORY_ORDER = listOf("shizuku", "performance", "tools", "root", "catalog")
+
+    fun collectCategories(modules: List<ModuleItem>): List<String> {
+        val present = LinkedHashSet<String>()
+        modules.forEach { present.addAll(it.categories) }
+        val ordered = CATEGORY_ORDER.filter { it in present }.toMutableList()
+        present.filter { it !in ordered }.forEach { ordered += it }
+        return ordered
+    }
+
+    fun categoryTitleRes(category: String): Int = when (category.lowercase()) {
+        "shizuku" -> R.string.category_shizuku
+        "performance" -> R.string.category_performance
+        "tools" -> R.string.category_tools
+        "root" -> R.string.category_root
+        "catalog" -> R.string.category_catalog
+        else -> 0
     }
 
     private fun isIndonesian(locale: Locale): Boolean {
