@@ -1079,10 +1079,10 @@ private fun CatalogFooter(
 ) {
     val context = LocalContext.current
     val links = listOf(
-        stringResource(R.string.social_telegram) to "https://t.me/lightkrushercommunity",
-        stringResource(R.string.social_magisk) to "https://www.magiskmodule.com/author/lightkrusher",
-        stringResource(R.string.social_github) to "https://github.com/LIGHTKRUSHER",
-        stringResource(R.string.social_website) to "https://lightkrusher.github.io/light-krusher-shizuku-repo/",
+        Triple(R.drawable.ic_social_telegram, stringResource(R.string.social_telegram), "https://t.me/lightkrushercommunity"),
+        Triple(R.drawable.ic_social_magisk, stringResource(R.string.social_magisk), "https://www.magiskmodule.com/author/lightkrusher"),
+        Triple(R.drawable.ic_social_github, stringResource(R.string.social_github), "https://github.com/LIGHTKRUSHER"),
+        Triple(R.drawable.ic_bolt, stringResource(R.string.social_website), "https://lightkrusher.github.io/light-krusher-shizuku-repo/"),
     )
     Column(
         modifier = Modifier
@@ -1127,7 +1127,7 @@ private fun CatalogFooter(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            links.forEach { (label, url) ->
+            links.forEach { (icon, label, url) ->
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(99.dp))
@@ -1137,18 +1137,19 @@ private fun CatalogFooter(
                         .padding(horizontal = 12.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    Icon(
+                        painter = painterResource(icon),
+                        contentDescription = null,
+                        tint = RepoCyan,
+                        modifier = Modifier.size(15.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelMedium,
                         color = RepoTextSoft,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
-                    )
-                    Spacer(Modifier.width(5.dp))
-                    Text(
-                        text = "↗",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = RepoCyan,
                     )
                 }
             }

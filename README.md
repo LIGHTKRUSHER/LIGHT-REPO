@@ -14,7 +14,7 @@ Native Android catalog app for **LIGHT Krusher Shizuku Repo**, built with Kotlin
 - In-app downloader with progress bar plus **pause, resume, and cancel** controls; files keep stable filenames so updates replace the previous file
 - Automatic Android package installer launch for APKs; non-APK modules (zip/html) are saved and can be opened from the app
 - New neon lightning app icon and header logo from LIGHT branding
-- Footer social links: Telegram group, Magisk Module profile, GitHub, and LIGHT site
+- Footer social links with brand icons: Telegram group, Magisk Module profile, GitHub, and LIGHT site
 - FCM push notifications for new LIGHT Repo releases (topic `light_repo_updates`)
 - Native dark neon cyan/violet interface
 - Follows the device language: Indonesian on Indonesian system locales, English on all other locales
