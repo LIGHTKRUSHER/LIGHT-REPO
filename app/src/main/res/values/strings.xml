@@ -90,4 +90,37 @@
     <string name="category_tools">Tools</string>
     <string name="category_root">Optional Root</string>
     <string name="category_catalog">Catalog</string>
+
+    <!-- AxManager category -->
+    <string name="category_axmanager">AxManager</string>
+    <string name="empty_axmanager_title">No AxManager plugins/modules yet</string>
+    <string name="empty_axmanager_subtitle">AxManager plugins or modules added to the catalog later will appear here automatically via the axmanager category.</string>
+    <string name="show_all_modules">Show all modules</string>
+
+    <!-- Download controls -->
+    <string name="download_pause">Pause</string>
+    <string name="download_resume">Resume</string>
+    <string name="download_cancel">Cancel</string>
+    <string name="download_paused">Paused</string>
+    <string name="error_download_incomplete">Download incomplete, please try again</string>
+    <string name="ready_saved">Saved · %1$s</string>
+    <string name="open_file">Open file</string>
+    <string name="toast_file_open_failed">Could not open file</string>
+    <string name="download_file_with_size">Download file · %1$s</string>
+    <string name="download_file">Download file</string>
+    <string name="installer_note_file">The file is saved to the app\'s Download folder.</string>
+
+    <!-- Social links -->
+    <string name="social_title">Follow LIGHT Krusher</string>
+    <string name="social_telegram">Telegram Group</string>
+    <string name="social_magisk">Magisk Module</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_website">LIGHT Site</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Update notifications</string>
+    <string name="notification_channel_desc">Notifies when a new LIGHT Repo version is released</string>
+    <string name="notification_update_title">LIGHT Repo v%1$s is available</string>
+    <string name="notification_update_body">Tap to open the catalog and download the latest version.</string>
+    <string name="notification_generic_title">LIGHT Repo update</string>
 </resources>

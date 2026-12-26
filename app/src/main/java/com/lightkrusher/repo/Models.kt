@@ -136,10 +136,12 @@ object CatalogParser {
         else -> category.replaceFirstChar { it.uppercase() }
     }
 
-    private val CATEGORY_ORDER = listOf("shizuku", "performance", "tools", "root", "catalog")
+    private val CATEGORY_ORDER = listOf("shizuku", "axmanager", "performance", "tools", "root", "catalog")
 
     fun collectCategories(modules: List<ModuleItem>): List<String> {
         val present = LinkedHashSet<String>()
+        // Tab AxManager selalu tersedia; plugin/module dengan categories ["axmanager"] otomatis masuk.
+        if (modules.isNotEmpty()) present.add("axmanager")
         modules.forEach { present.addAll(it.categories) }
         val ordered = CATEGORY_ORDER.filter { it in present }.toMutableList()
         present.filter { it !in ordered }.forEach { ordered += it }
@@ -148,6 +150,7 @@ object CatalogParser {
 
     fun categoryTitleRes(category: String): Int = when (category.lowercase()) {
         "shizuku" -> R.string.category_shizuku
+        "axmanager" -> R.string.category_axmanager
         "performance" -> R.string.category_performance
         "tools" -> R.string.category_tools
         "root" -> R.string.category_root

@@ -73,3 +73,31 @@ fun openExternalUrl(context: Context, url: String) {
         Toast.makeText(context, context.getString(R.string.toast_browser_failed), Toast.LENGTH_SHORT).show()
     }
 }
+
+fun openDownloadedFile(context: Context, path: String, fileName: String) {
+    val file = File(path)
+    if (!file.exists() || file.length() <= 0L) {
+        Toast.makeText(context, context.getString(R.string.toast_file_open_failed), Toast.LENGTH_SHORT).show()
+        return
+    }
+    val extension = fileName.substringAfterLast('.', "").lowercase()
+    val mime = when (extension) {
+        "apk" -> "application/vnd.android.package-archive"
+        "zip" -> "application/zip"
+        "html", "htm" -> "text/html"
+        "json" -> "application/json"
+        "sh" -> "text/plain"
+        "txt", "md", "prop" -> "text/plain"
+        else -> "*/*"
+    }
+    try {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, mime)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+    } catch (_: Exception) {
+        Toast.makeText(context, context.getString(R.string.toast_file_open_failed), Toast.LENGTH_LONG).show()
+    }
+}

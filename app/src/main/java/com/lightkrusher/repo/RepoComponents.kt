@@ -44,6 +44,9 @@ import androidx.compose.ui.unit.dp
 fun DownloadState.runningFor(id: String): DownloadState.Running? =
     (this as? DownloadState.Running)?.takeIf { it.moduleId == id }
 
+fun DownloadState.pausedFor(id: String): DownloadState.Paused? =
+    (this as? DownloadState.Paused)?.takeIf { it.moduleId == id }
+
 fun DownloadState.doneFor(id: String): DownloadState.Done? =
     (this as? DownloadState.Done)?.takeIf { it.moduleId == id }
 
@@ -141,6 +144,8 @@ fun DownloadCount(
 @Composable
 fun DownloadProgressBlock(
     running: DownloadState.Running,
+    onPause: () -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val fraction = running.progress
@@ -195,6 +200,152 @@ fun DownloadProgressBlock(
                 strokeCap = StrokeCap.Round,
             )
         }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DownloadControlButton(
+                label = stringResource(R.string.download_pause),
+                onClick = onPause,
+                accent = RepoCyanBright,
+                borderColor = RepoCyan.copy(alpha = 0.45f),
+                filled = false,
+                modifier = Modifier.weight(1f),
+            )
+            DownloadControlButton(
+                label = stringResource(R.string.download_cancel),
+                onClick = onCancel,
+                accent = RepoDanger,
+                borderColor = RepoDanger.copy(alpha = 0.45f),
+                filled = false,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+fun DownloadPausedBlock(
+    paused: DownloadState.Paused,
+    onResume: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fraction = paused.progress
+    val percent = if (fraction >= 0f) "${(fraction * 100f).toInt().coerceIn(0, 100)}%" else ""
+    val sizeText = when {
+        paused.total > 0L -> "${CatalogParser.formatBytes(paused.bytes)} / ${CatalogParser.formatBytes(paused.total)}"
+        paused.bytes > 0L -> CatalogParser.formatBytes(paused.bytes)
+        else -> ""
+    }
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier.size(15.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.width(4.dp).height(11.dp).clip(RoundedCornerShape(1.dp)).background(RepoAmber))
+                    Box(Modifier.width(4.dp).height(11.dp).clip(RoundedCornerShape(1.dp)).background(RepoAmber))
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = if (percent.isBlank()) {
+                    stringResource(R.string.download_paused)
+                } else {
+                    "${stringResource(R.string.download_paused)} $percent"
+                },
+                style = MaterialTheme.typography.labelLarge,
+                color = RepoAmber,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+            )
+            if (sizeText.isNotBlank()) {
+                Text(
+                    text = sizeText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = RepoMuted,
+                    maxLines = 1,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        val barModifier = Modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .clip(RoundedCornerShape(99.dp))
+        if (fraction >= 0f) {
+            LinearProgressIndicator(
+                progress = { fraction.coerceIn(0f, 1f) },
+                modifier = barModifier,
+                color = RepoAmber,
+                trackColor = RepoOutline,
+                strokeCap = StrokeCap.Round,
+            )
+        } else {
+            LinearProgressIndicator(
+                modifier = barModifier,
+                color = RepoAmber,
+                trackColor = RepoOutline,
+                strokeCap = StrokeCap.Round,
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DownloadControlButton(
+                label = stringResource(R.string.download_resume),
+                onClick = onResume,
+                accent = RepoInk,
+                borderColor = RepoCyan,
+                filled = true,
+                modifier = Modifier.weight(1f),
+            )
+            DownloadControlButton(
+                label = stringResource(R.string.download_cancel),
+                onClick = onCancel,
+                accent = RepoDanger,
+                borderColor = RepoDanger.copy(alpha = 0.45f),
+                filled = false,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DownloadControlButton(
+    label: String,
+    onClick: () -> Unit,
+    accent: Color,
+    borderColor: Color,
+    filled: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.height(34.dp),
+        shape = RoundedCornerShape(10.dp),
+        contentPadding = PaddingValues(horizontal = 10.dp),
+        border = BorderStroke(1.dp, borderColor),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (filled) RepoCyan else Color.Transparent,
+            contentColor = accent,
+        ),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
     }
 }
 
@@ -207,6 +358,7 @@ fun DownloadDoneBlock(
     modifier: Modifier = Modifier,
 ) {
     val buttonHeight = if (compact) 38.dp else 44.dp
+    val isApk = done.fileName.endsWith(".apk", ignoreCase = true)
     Column(modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -217,7 +369,11 @@ fun DownloadDoneBlock(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = stringResource(R.string.ready_to_install, CatalogParser.formatBytes(done.size)),
+                text = if (isApk) {
+                    stringResource(R.string.ready_to_install, CatalogParser.formatBytes(done.size))
+                } else {
+                    stringResource(R.string.ready_saved, CatalogParser.formatBytes(done.size))
+                },
                 style = MaterialTheme.typography.labelMedium,
                 color = RepoGreen,
                 modifier = Modifier.weight(1f),
@@ -250,7 +406,7 @@ fun DownloadDoneBlock(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = stringResource(R.string.install_apk),
+                    text = stringResource(if (isApk) R.string.install_apk else R.string.open_file),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                 )

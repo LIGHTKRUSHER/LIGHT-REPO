@@ -1,0 +1,86 @@
+{
+  "project_info": {
+    "project_number": "62985787400",
+    "project_id": "light-zenith",
+    "storage_bucket": "light-zenith.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:62985787400:android:d98f0f754bbdb1121159bd",
+        "android_client_info": {
+          "package_name": "com.lightapex.omni"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQVvsBI8MZjWfwp0O4iNhnW54XZ15CTAk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:62985787400:android:3ce425f781d5f0451159bd",
+        "android_client_info": {
+          "package_name": "com.lightkrusher.flow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQVvsBI8MZjWfwp0O4iNhnW54XZ15CTAk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:62985787400:android:1b900bb666ba856d1159bd",
+        "android_client_info": {
+          "package_name": "com.lightkrusher.repo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQVvsBI8MZjWfwp0O4iNhnW54XZ15CTAk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:62985787400:android:4f8e754f1979957a1159bd",
+        "android_client_info": {
+          "package_name": "com.lightkrusher.zenith"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQVvsBI8MZjWfwp0O4iNhnW54XZ15CTAk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

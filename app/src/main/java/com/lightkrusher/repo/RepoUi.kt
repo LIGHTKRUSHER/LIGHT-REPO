@@ -2,6 +2,7 @@ package com.lightkrusher.repo
 
 import android.widget.Toast
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,6 +10,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -111,11 +114,12 @@ fun RepoApp(vm: CatalogViewModel = viewModel()) {
 
     var promptedInstall by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(download) {
-        if (download is DownloadState.Running) {
+        if (download is DownloadState.Running || download is DownloadState.Paused) {
             promptedInstall = null
             return@LaunchedEffect
         }
         val done = download as? DownloadState.Done ?: return@LaunchedEffect
+        if (!done.fileName.endsWith(".apk", ignoreCase = true)) return@LaunchedEffect
         if (promptedInstall == done.path) return@LaunchedEffect
         promptedInstall = done.path
         if (canInstallPackages(context)) {
@@ -127,7 +131,11 @@ fun RepoApp(vm: CatalogViewModel = viewModel()) {
     }
 
     val installAction: (DownloadState.Done) -> Unit = { done ->
-        installApkWithPermission(context, done.path)
+        if (done.fileName.endsWith(".apk", ignoreCase = true)) {
+            installApkWithPermission(context, done.path)
+        } else {
+            openDownloadedFile(context, done.path, done.fileName)
+        }
     }
 
     Box(
@@ -186,6 +194,7 @@ fun RepoApp(vm: CatalogViewModel = viewModel()) {
                         catalog = catalog,
                         filtered = filtered,
                         query = query,
+                        selectedCategory = effectiveCategory,
                         download = download,
                         onClearQuery = {
                             query = ""
@@ -194,6 +203,9 @@ fun RepoApp(vm: CatalogViewModel = viewModel()) {
                         onOpen = { module -> selectedId = module.id },
                         onDownload = { module -> vm.downloadModule(module) },
                         onInstall = installAction,
+                        onPause = vm::pauseDownload,
+                        onResume = vm::resumeDownload,
+                        onCancel = vm::cancelDownload,
                         onRetry = vm::refresh,
                     )
                 }
@@ -209,6 +221,9 @@ fun RepoApp(vm: CatalogViewModel = viewModel()) {
             onDismiss = { selectedId = null },
             onDownload = { vm.downloadModule(detailModule) },
             onInstall = installAction,
+            onPause = vm::pauseDownload,
+            onResume = vm::resumeDownload,
+            onCancel = vm::cancelDownload,
             onOpenSource = { module ->
                 if (module.source.isNotBlank()) {
                     openExternalUrl(context, "https://github.com/${module.source}/releases")
@@ -229,21 +244,13 @@ private fun AppHeader(
             .padding(start = 16.dp, end = 10.dp, top = 12.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
+        Image(
+            painter = painterResource(R.drawable.ic_light_logo),
+            contentDescription = null,
             modifier = Modifier
-                .size(42.dp)
-                .clip(RoundedCornerShape(13.dp))
-                .background(Brush.linearGradient(listOf(RepoCyan, Color(0xFF3B82F6), RepoPurple)))
-                .border(1.dp, Color(0x5567E8F9), RoundedCornerShape(13.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_bolt),
-                contentDescription = null,
-                tint = RepoInk,
-                modifier = Modifier.size(25.dp),
-            )
-        }
+                .size(46.dp)
+                .clip(RoundedCornerShape(13.dp)),
+        )
         Spacer(Modifier.width(11.dp))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -615,11 +622,15 @@ private fun CatalogList(
     catalog: CatalogUiState,
     filtered: List<ModuleItem>,
     query: String,
+    selectedCategory: String,
     download: DownloadState,
     onClearQuery: () -> Unit,
     onOpen: (ModuleItem) -> Unit,
     onDownload: (ModuleItem) -> Unit,
     onInstall: (DownloadState.Done) -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onCancel: () -> Unit,
     onRetry: () -> Unit,
 ) {
     LazyColumn(
@@ -670,7 +681,11 @@ private fun CatalogList(
         }
         if (filtered.isEmpty()) {
             item(key = "empty") {
-                EmptyResult(query = query, onReset = onClearQuery)
+                EmptyResult(
+                    query = query,
+                    category = selectedCategory,
+                    onReset = onClearQuery,
+                )
             }
         } else {
             items(filtered, key = { it.id }) { module ->
@@ -681,6 +696,9 @@ private fun CatalogList(
                     onOpen = { onOpen(module) },
                     onDownload = { onDownload(module) },
                     onInstall = onInstall,
+                    onPause = onPause,
+                    onResume = onResume,
+                    onCancel = onCancel,
                 )
             }
         }
@@ -701,9 +719,13 @@ private fun ModuleCard(
     onOpen: () -> Unit,
     onDownload: () -> Unit,
     onInstall: (DownloadState.Done) -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onCancel: () -> Unit,
 ) {
     val shape = RoundedCornerShape(18.dp)
     val running = download.runningFor(module.id)
+    val paused = download.pausedFor(module.id)
     val done = download.doneFor(module.id)
     val failed = download.failedFor(module.id)
 
@@ -796,7 +818,16 @@ private fun ModuleCard(
 
         Spacer(Modifier.height(10.dp))
         when {
-            running != null -> DownloadProgressBlock(running = running)
+            running != null -> DownloadProgressBlock(
+                running = running,
+                onPause = onPause,
+                onCancel = onCancel,
+            )
+            paused != null -> DownloadPausedBlock(
+                paused = paused,
+                onResume = onResume,
+                onCancel = onCancel,
+            )
             done != null -> DownloadDoneBlock(
                 done = done,
                 compact = true,
@@ -992,8 +1023,10 @@ private fun ErrorView(
 @Composable
 private fun EmptyResult(
     query: String,
+    category: String,
     onReset: () -> Unit,
 ) {
+    val axmanagerEmpty = category == "axmanager" && query.isBlank()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1008,33 +1041,53 @@ private fun EmptyResult(
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            text = stringResource(R.string.empty_title),
+            text = if (axmanagerEmpty) {
+                stringResource(R.string.empty_axmanager_title)
+            } else {
+                stringResource(R.string.empty_title)
+            },
             style = MaterialTheme.typography.titleSmall,
             color = RepoText,
+            textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = stringResource(if (query.isNotBlank()) R.string.empty_subtitle_query else R.string.empty_subtitle_filter),
+            text = if (axmanagerEmpty) {
+                stringResource(R.string.empty_axmanager_subtitle)
+            } else {
+                stringResource(if (query.isNotBlank()) R.string.empty_subtitle_query else R.string.empty_subtitle_filter)
+            },
             style = MaterialTheme.typography.bodySmall,
             color = RepoMuted,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onReset) {
-            Text(stringResource(R.string.reset_search), style = MaterialTheme.typography.labelMedium)
+            Text(
+                text = stringResource(if (axmanagerEmpty) R.string.show_all_modules else R.string.reset_search),
+                style = MaterialTheme.typography.labelMedium,
+            )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CatalogFooter(
     moduleCount: Int,
     totalDownloads: Long,
 ) {
+    val context = LocalContext.current
+    val links = listOf(
+        stringResource(R.string.social_telegram) to "https://t.me/lightkrushercommunity",
+        stringResource(R.string.social_magisk) to "https://www.magiskmodule.com/author/lightkrusher",
+        stringResource(R.string.social_github) to "https://github.com/LIGHTKRUSHER",
+        stringResource(R.string.social_website) to "https://lightkrusher.github.io/light-krusher-shizuku-repo/",
+    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp, bottom = 6.dp),
+            .padding(top = 10.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Surface(
@@ -1060,7 +1113,47 @@ private fun CatalogFooter(
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = stringResource(R.string.social_title),
+            style = MaterialTheme.typography.labelSmall,
+            color = RepoMuted,
+            letterSpacing = 1.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(7.dp))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            links.forEach { (label, url) ->
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(RepoSurfaceVariant)
+                        .border(1.dp, RepoOutline, RoundedCornerShape(99.dp))
+                        .clickable { openExternalUrl(context, url) }
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = RepoTextSoft,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = "↗",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = RepoCyan,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         Text(
             text = stringResource(R.string.footer_version, BuildConfig.VERSION_NAME),
             style = MaterialTheme.typography.labelSmall,

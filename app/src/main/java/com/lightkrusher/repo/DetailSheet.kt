@@ -52,12 +52,17 @@ fun ModuleDetailSheet(
     onDismiss: () -> Unit,
     onDownload: () -> Unit,
     onInstall: (DownloadState.Done) -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onCancel: () -> Unit,
     onOpenSource: (ModuleItem) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val running = download.runningFor(module.id)
+    val paused = download.pausedFor(module.id)
     val done = download.doneFor(module.id)
     val failed = download.failedFor(module.id)
+    val isApkModule = module.file.isBlank() || module.file.substringBefore('?').endsWith(".apk", ignoreCase = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -184,7 +189,16 @@ fun ModuleDetailSheet(
                 }
                 Spacer(Modifier.height(10.dp))
                 when {
-                    running != null -> DownloadProgressBlock(running = running)
+                    running != null -> DownloadProgressBlock(
+                        running = running,
+                        onPause = onPause,
+                        onCancel = onCancel,
+                    )
+                    paused != null -> DownloadPausedBlock(
+                        paused = paused,
+                        onResume = onResume,
+                        onCancel = onCancel,
+                    )
                     done != null -> DownloadDoneBlock(
                         done = done,
                         compact = false,
@@ -218,10 +232,18 @@ fun ModuleDetailSheet(
                             )
                             Spacer(Modifier.width(7.dp))
                             Text(
-                                text = if (module.size.isNotBlank()) {
-                                    stringResource(R.string.download_apk_with_size, module.size)
+                                text = if (isApkModule) {
+                                    if (module.size.isNotBlank()) {
+                                        stringResource(R.string.download_apk_with_size, module.size)
+                                    } else {
+                                        stringResource(R.string.download_apk)
+                                    }
                                 } else {
-                                    stringResource(R.string.download_apk)
+                                    if (module.size.isNotBlank()) {
+                                        stringResource(R.string.download_file_with_size, module.size)
+                                    } else {
+                                        stringResource(R.string.download_file)
+                                    }
                                 },
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
@@ -229,7 +251,7 @@ fun ModuleDetailSheet(
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = stringResource(R.string.installer_note),
+                            text = stringResource(if (isApkModule) R.string.installer_note else R.string.installer_note_file),
                             style = MaterialTheme.typography.labelSmall,
                             color = RepoMuted,
                         )

@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -19,6 +20,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
@@ -52,6 +54,14 @@ sealed interface DownloadState {
         val total: Long,
     ) : DownloadState
 
+    data class Paused(
+        val moduleId: String,
+        val fileName: String,
+        val progress: Float,
+        val bytes: Long,
+        val total: Long,
+    ) : DownloadState
+
     data class Done(
         val moduleId: String,
         val fileName: String,
@@ -77,6 +87,13 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     val download: StateFlow<DownloadState> = _download.asStateFlow()
 
     private var lastStatsAttempt = 0L
+
+    private enum class StopMode { NONE, PAUSE, CANCEL }
+
+    private var downloadJob: Job? = null
+    private var stopMode = StopMode.NONE
+    @Volatile
+    private var activeConnection: HttpURLConnection? = null
 
     init {
         val cachedStats = loadStatsCache()
@@ -234,101 +251,266 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun downloadModule(module: ModuleItem) {
-        if (_download.value is DownloadState.Running) return
+        when (val current = _download.value) {
+            is DownloadState.Running -> return
+            is DownloadState.Paused -> {
+                if (current.moduleId == module.id) resumeDownload()
+                return
+            }
+            else -> Unit
+        }
         val url = CatalogParser.resolveUrl(module.file)
         if (url.isBlank()) {
             _download.value = DownloadState.Failed(module.id, app.getString(R.string.error_file_unavailable))
             return
         }
-
         val fileName = CatalogParser.fileNameFor(module)
         val dir = downloadDir()
-        val target = File(dir, fileName)
+        dir.mkdirs()
         val temp = File(dir, "$fileName.part")
+        if (temp.exists()) temp.delete()
+        stopMode = StopMode.NONE
         _download.value = DownloadState.Running(module.id, fileName, -1f, 0L, 0L)
+        startDownloadJob(module, url, fileName, temp, resume = false)
+    }
 
-        viewModelScope.launch {
+    fun resumeDownload() {
+        val paused = _download.value as? DownloadState.Paused ?: return
+        val module = _state.value.modules.firstOrNull { it.id == paused.moduleId }
+        if (module == null) {
+            _download.value = DownloadState.Failed(paused.moduleId, app.getString(R.string.error_file_unavailable))
+            return
+        }
+        val url = CatalogParser.resolveUrl(module.file)
+        if (url.isBlank()) {
+            _download.value = DownloadState.Failed(module.id, app.getString(R.string.error_file_unavailable))
+            return
+        }
+        val temp = File(downloadDir(), "${paused.fileName}.part")
+        val canResume = temp.exists() && temp.length() > 0L
+        stopMode = StopMode.NONE
+        _download.value = DownloadState.Running(
+            moduleId = module.id,
+            fileName = paused.fileName,
+            progress = paused.progress,
+            bytes = if (canResume) temp.length() else 0L,
+            total = paused.total,
+        )
+        startDownloadJob(module, url, paused.fileName, temp, resume = canResume)
+    }
+
+    fun pauseDownload() {
+        if (_download.value !is DownloadState.Running) return
+        stopMode = StopMode.PAUSE
+        val conn = activeConnection
+        activeConnection = null
+        try { conn?.disconnect() } catch (_: Exception) {}
+        downloadJob?.cancel()
+    }
+
+    fun cancelDownload() {
+        when (val current = _download.value) {
+            is DownloadState.Running -> {
+                stopMode = StopMode.CANCEL
+                val conn = activeConnection
+                activeConnection = null
+                try { conn?.disconnect() } catch (_: Exception) {}
+                downloadJob?.cancel()
+            }
+            is DownloadState.Paused -> {
+                stopMode = StopMode.NONE
+                val temp = File(downloadDir(), "${current.fileName}.part")
+                if (temp.exists()) temp.delete()
+                _download.value = DownloadState.Idle
+            }
+            else -> Unit
+        }
+    }
+
+    private fun startDownloadJob(
+        module: ModuleItem,
+        url: String,
+        fileName: String,
+        temp: File,
+        resume: Boolean,
+    ) {
+        downloadJob?.cancel()
+        val target = File(temp.parentFile, fileName)
+        downloadJob = viewModelScope.launch {
+            var downloaded = if (resume && temp.exists()) temp.length() else 0L
+            var total = 0L
             try {
                 withContext(Dispatchers.IO) {
+                    val dir = temp.parentFile ?: downloadDir()
                     dir.mkdirs()
-                    if (temp.exists()) temp.delete()
-
-                    val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 20_000
-                        readTimeout = 35_000
-                        instanceFollowRedirects = true
-                        requestMethod = "GET"
-                        setRequestProperty("User-Agent", "LIGHT-Repo/${BuildConfig.VERSION_NAME}")
-                        setRequestProperty("Cache-Control", "no-cache")
-                    }
-                    try {
-                        val code = conn.responseCode
-                        if (code !in 200..299) throw IllegalStateException(app.getString(R.string.error_http, code))
-                        val total = conn.contentLengthLong.takeIf { it > 0L } ?: 0L
-                        var downloaded = 0L
-                        var lastProgress = -2f
-                        var lastEmit = 0L
-
-                        conn.inputStream.use { input ->
-                            temp.outputStream().use { output ->
-                                val buffer = ByteArray(16 * 1024)
-                                while (true) {
-                                    val read = input.read(buffer)
-                                    if (read == -1) break
-                                    output.write(buffer, 0, read)
-                                    downloaded += read
-                                    val now = System.currentTimeMillis()
-                                    val progress = if (total > 0L) {
-                                        (downloaded.toFloat() / total).coerceIn(0f, 1f)
-                                    } else {
-                                        -1f
-                                    }
-                                    val changed = kotlin.math.abs(progress - lastProgress) >= 0.005f ||
-                                        downloaded == total
-                                    if (changed && (now - lastEmit >= 110L || downloaded == total)) {
-                                        lastEmit = now
-                                        lastProgress = progress
-                                        _download.value = DownloadState.Running(
-                                            moduleId = module.id,
-                                            fileName = fileName,
-                                            progress = progress,
-                                            bytes = downloaded,
-                                            total = total,
-                                        )
+                    var attempt = 0
+                    while (true) {
+                        val existing = if (resume && attempt == 0 && temp.exists()) temp.length() else 0L
+                        if (existing <= 0L && temp.exists()) temp.delete()
+                        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                            connectTimeout = 20_000
+                            readTimeout = 35_000
+                            instanceFollowRedirects = true
+                            requestMethod = "GET"
+                            setRequestProperty("User-Agent", "LIGHT-Repo/${BuildConfig.VERSION_NAME}")
+                            setRequestProperty("Cache-Control", "no-cache")
+                            if (existing > 0L) setRequestProperty("Range", "bytes=$existing-")
+                        }
+                        activeConnection = conn
+                        var retry = false
+                        try {
+                            val code = conn.responseCode
+                            val append: Boolean
+                            if (code == HttpURLConnection.HTTP_PARTIAL && existing > 0L) {
+                                val rangeStart = parseRangeStart(conn.getHeaderField("Content-Range"))
+                                if (rangeStart != null && rangeStart != existing) {
+                                    retry = true
+                                    append = false
+                                } else {
+                                    val rangeTotal = parseRangeTotal(conn.getHeaderField("Content-Range"))
+                                    val contentLength = conn.contentLengthLong.takeIf { it > 0L } ?: 0L
+                                    total = rangeTotal ?: (existing + contentLength)
+                                    downloaded = existing
+                                    append = true
+                                }
+                            } else if (code == 416 && existing > 0L) {
+                                retry = true
+                                append = false
+                            } else if (code in 200..299) {
+                                total = conn.contentLengthLong.takeIf { it > 0L } ?: 0L
+                                downloaded = 0L
+                                append = false
+                            } else {
+                                throw IllegalStateException(app.getString(R.string.error_http, code))
+                            }
+                            if (retry) {
+                                conn.disconnect()
+                                activeConnection = null
+                                if (temp.exists()) temp.delete()
+                                downloaded = 0L
+                                total = 0L
+                                attempt += 1
+                                if (attempt >= 2) throw IllegalStateException(app.getString(R.string.error_download_failed))
+                                continue
+                            }
+                            var lastProgress = -2f
+                            var lastEmit = 0L
+                            conn.inputStream.use { input ->
+                                FileOutputStream(temp, append).use { output ->
+                                    val buffer = ByteArray(16 * 1024)
+                                    while (true) {
+                                        val read = input.read(buffer)
+                                        if (read == -1) break
+                                        output.write(buffer, 0, read)
+                                        downloaded += read
+                                        val now = System.currentTimeMillis()
+                                        val progress = if (total > 0L) {
+                                            (downloaded.toFloat() / total).coerceIn(0f, 1f)
+                                        } else {
+                                            -1f
+                                        }
+                                        val changed = kotlin.math.abs(progress - lastProgress) >= 0.005f ||
+                                            downloaded == total
+                                        if (changed && (now - lastEmit >= 110L || downloaded == total)) {
+                                            lastEmit = now
+                                            lastProgress = progress
+                                            _download.value = DownloadState.Running(
+                                                moduleId = module.id,
+                                                fileName = fileName,
+                                                progress = progress,
+                                                bytes = downloaded,
+                                                total = total,
+                                            )
+                                        }
                                     }
                                 }
                             }
+                            if (downloaded <= 0L) throw IllegalStateException(app.getString(R.string.error_empty_file))
+                            if (total > 0L && downloaded < total) {
+                                throw IllegalStateException(app.getString(R.string.error_download_incomplete))
+                            }
+                            // Nama file tetap: timpa file lama dengan isi rilis terbaru.
+                            if (target.exists()) target.delete()
+                            if (!temp.renameTo(target)) {
+                                temp.copyTo(target, overwrite = true)
+                                temp.delete()
+                            }
+                            _download.value = DownloadState.Done(
+                                moduleId = module.id,
+                                fileName = fileName,
+                                path = target.absolutePath,
+                                size = target.length(),
+                            )
+                            break
+                        } finally {
+                            if (activeConnection === conn) activeConnection = null
+                            try { conn.disconnect() } catch (_: Exception) {}
                         }
-                        if (downloaded <= 0L) throw IllegalStateException(app.getString(R.string.error_empty_file))
-
-                        // Nama file tetap: timpa file lama dengan isi rilis terbaru.
-                        if (target.exists()) target.delete()
-                        if (!temp.renameTo(target)) {
-                            temp.copyTo(target, overwrite = true)
-                            temp.delete()
-                        }
-                        _download.value = DownloadState.Done(
-                            moduleId = module.id,
-                            fileName = fileName,
-                            path = target.absolutePath,
-                            size = target.length(),
-                        )
-                    } finally {
-                        conn.disconnect()
                     }
                 }
             } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                withContext(Dispatchers.IO) { if (temp.exists()) temp.delete() }
-                val message = when (e) {
-                    is SocketTimeoutException -> app.getString(R.string.error_timeout)
-                    is UnknownHostException -> app.getString(R.string.error_no_internet)
-                    else -> e.message?.takeIf { it.isNotBlank() } ?: app.getString(R.string.error_download_failed)
+                when (stopMode) {
+                    StopMode.PAUSE -> emitPaused(module, fileName, temp, downloaded, total)
+                    StopMode.CANCEL -> {
+                        if (temp.exists()) temp.delete()
+                        _download.value = DownloadState.Idle
+                    }
+                    StopMode.NONE -> {
+                        if (temp.exists()) temp.delete()
+                    }
                 }
-                _download.value = DownloadState.Failed(module.id, message)
+            } catch (e: Exception) {
+                when (stopMode) {
+                    StopMode.PAUSE -> emitPaused(module, fileName, temp, downloaded, total)
+                    StopMode.CANCEL -> {
+                        if (temp.exists()) temp.delete()
+                        _download.value = DownloadState.Idle
+                    }
+                    StopMode.NONE -> {
+                        if (temp.exists()) temp.delete()
+                        val message = when (e) {
+                            is SocketTimeoutException -> app.getString(R.string.error_timeout)
+                            is UnknownHostException -> app.getString(R.string.error_no_internet)
+                            else -> e.message?.takeIf { it.isNotBlank() }
+                                ?: app.getString(R.string.error_download_failed)
+                        }
+                        _download.value = DownloadState.Failed(module.id, message)
+                    }
+                }
             }
         }
+    }
+
+    private fun emitPaused(
+        module: ModuleItem,
+        fileName: String,
+        temp: File,
+        downloaded: Long,
+        total: Long,
+    ) {
+        if (!temp.exists() || temp.length() <= 0L) {
+            _download.value = DownloadState.Idle
+            return
+        }
+        val saved = maxOf(downloaded, temp.length())
+        val progress = if (total > 0L) (saved.toFloat() / total).coerceIn(0f, 1f) else -1f
+        _download.value = DownloadState.Paused(
+            moduleId = module.id,
+            fileName = fileName,
+            progress = progress,
+            bytes = saved,
+            total = total,
+        )
+    }
+
+    private fun parseRangeStart(header: String?): Long? {
+        val match = Regex("bytes\\s+(\\d+)-").find(header ?: return null) ?: return null
+        return match.groupValues[1].toLongOrNull()
+    }
+
+    private fun parseRangeTotal(header: String?): Long? {
+        val match = Regex("/(\\d+)\\s*$").find(header ?: return null) ?: return null
+        return match.groupValues[1].toLongOrNull()
     }
 
     fun resetFailedDownload() {
