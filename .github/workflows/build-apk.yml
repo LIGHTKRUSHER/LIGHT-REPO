@@ -123,5 +123,5 @@ jobs:
             - Tema gelap neon cyan/violet khas LIGHT Repo
 
             ### Aset
-            - `LIGHT-Repo-v${{ needs.build.outputs.version }}.apk` — Android 8.0+ (API 26+), ditandatangani release key LIGHT.
+            APK: `LIGHT-Repo-v${{ needs.build.outputs.version }}.apk` — Android 8.0+ (API 26+), ditandatangani release key LIGHT.
           files: release/LIGHT-Repo-v${{ needs.build.outputs.version }}.apk
