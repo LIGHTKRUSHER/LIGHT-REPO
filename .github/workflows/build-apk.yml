@@ -119,6 +119,7 @@ jobs:
           fi
 
       - name: Publish Release APK
+        if: steps.release_check.outputs.is_new == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.build.outputs.version }}
@@ -153,6 +154,7 @@ jobs:
           files: release/LIGHT-Repo-v${{ needs.build.outputs.version }}.apk
 
       - name: Trigger update katalog LIGHT Repo
+        if: steps.release_check.outputs.is_new == 'true'
         env:
           SITE_DEPLOY_KEY: ${{ secrets.SITE_DEPLOY_KEY }}
         run: |
