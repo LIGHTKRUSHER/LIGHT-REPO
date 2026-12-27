@@ -1,0 +1,126 @@
+<resources>
+    <string name="app_name">LIGHT Repo</string>
+
+    <!-- Header & stats -->
+    <string name="header_subtitle">Shizuku APK Catalog · LIGHT Krusher</string>
+    <string name="refresh_cd">I-refresh</string>
+    <string name="total_downloads_label">KABUUANG MGA DOWNLOAD</string>
+    <string name="downloads_unit">mga download</string>
+    <string name="downloads_source">Mula sa GitHub Releases · lahat ng mga bersyon</string>
+    <string name="module_label">MGA MODULE</string>
+    <string name="apk_label">APK</string>
+    <string name="source_official">Opisyal na LIGHT pinagmulan</string>
+    <string name="download_count">%1$s mga pag-download</string>
+
+    <!-- Search & list -->
+    <string name="search_placeholder">Maghanap ng mga module, tag, o bersyon...</string>
+    <string name="clear_search_cd">I-clear ang paghahanap</string>
+    <string name="category_all">Lahat</string>
+    <string name="modules_title">Mga module</string>
+    <string name="search_results_count">%1$d resulta para sa %2$s</string>
+    <string name="catalog_count">%1$d ng %2$d</string>
+    <string name="module_count">%1$d mga module</string>
+    <string name="detail_button">Mga Detalye</string>
+    <string name="download_button_short">I-download</string>
+    <string name="footer_stats">%1$s mga download · %2$d APK na mga module</string>
+    <string name="footer_version">LIGHT Repo v%1$s · Katutubo Jetpack Compose</string>
+    <string name="footer_source">Pinagmulan: github.com/LIGHTKRUSHER</string>
+
+    <!-- States & errors -->
+    <string name="error_banner_cache">Nabigo ang pag-update · ipinapakita ang cache</string>
+    <string name="error_banner_load">Nabigong i-load ang catalog</string>
+    <string name="retry_short">Subukan muli</string>
+    <string name="retry_button">Subukan muli</string>
+    <string name="loading_catalog">Kinukuha ang catalog mula sa GitHub...</string>
+    <string name="error_load_title">Hindi ma-load ang catalog</string>
+    <string name="empty_title">Walang katugmang mga module</string>
+    <string name="empty_subtitle_query">Subukan ang isa pang keyword o i-reset ang paghahanap.</string>
+    <string name="empty_subtitle_filter">Subukang i-reset ang filter.</string>
+    <string name="reset_search">I-reset ang paghahanap</string>
+
+    <!-- Detail sheet -->
+    <string name="close_cd">Isara</string>
+    <string name="changelog_title">CHANGELOG</string>
+    <string name="changelog_subtitle">Kasaysayan ng bersyon mula sa GitHub Releases</string>
+    <string name="info_version">Version</string>
+    <string name="info_size">Size</string>
+    <string name="info_updated">Updated</string>
+    <string name="info_device">Device</string>
+    <string name="info_author">Author</string>
+    <string name="info_source">Source</string>
+    <string name="open_link">Buksan ↗</string>
+    <string name="latest_label">LATEST</string>
+    <string name="changelog_empty">Walang available na changelog.</string>
+    <string name="download_apk_with_size">I-download ang APK · %1$s</string>
+    <string name="download_apk">I-download ang APK</string>
+    <string name="installer_note">Awtomatikong bubukas ang Android installer kapag natapos na ang pag-download.</string>
+
+    <!-- Download states -->
+    <string name="downloading">Dina-download...</string>
+    <string name="downloading_percent">Dina-download ang %1$s</string>
+    <string name="ready_to_install">Handa nang i-install · %1$s</string>
+    <string name="install_apk">I-install APK</string>
+    <string name="retry_compact">Subukan muli</string>
+    <string name="download_again">I-download muli</string>
+    <string name="download_failed">Nabigo: %1$s</string>
+    <string name="retry_download_compact">Subukan muli</string>
+    <string name="retry_download">Subukang mag-download muli</string>
+
+    <!-- Install & toasts -->
+    <string name="toast_allow_install">Payagan muna ang mga pag-install ng app mula sa LIGHT Repo.</string>
+    <string name="toast_apk_not_ready">APK file ay hindi pa handa, mangyaring i-download muli</string>
+    <string name="toast_installer_failed">Hindi mabuksan ang installer: %1$s</string>
+    <string name="toast_browser_failed">Hindi mabuksan ang browser</string>
+    <string name="unknown_error">hindi kilala</string>
+
+    <!-- ViewModel errors -->
+    <string name="error_empty_catalog">Walang laman ang catalog</string>
+    <string name="error_load_catalog">Nabigong i-load ang catalog</string>
+    <string name="error_file_unavailable">Hindi pa available ang module file</string>
+    <string name="error_http">Ibinalik ng server ang HTTP %1$d</string>
+    <string name="error_empty_file">Walang laman ang file</string>
+    <string name="error_timeout">Nag-time out ang koneksyon, pakisubukang muli</string>
+    <string name="error_no_internet">Walang koneksyon sa internet</string>
+    <string name="error_download_failed">Nabigo ang pag-download</string>
+
+    <!-- Category tabs -->
+    <string name="category_section_label">Mga Kategorya ng Module</string>
+    <string name="category_shizuku">Shizuku</string>
+    <string name="category_performance">Pagganap</string>
+    <string name="category_tools">Mga gamit</string>
+    <string name="category_root">Opsyonal na Root</string>
+    <string name="category_catalog">Catalog</string>
+
+    <!-- AxManager category -->
+    <string name="category_axmanager">AxManager</string>
+    <string name="empty_axmanager_title">Wala pang AxManager plugin/modules</string>
+    <string name="empty_axmanager_subtitle">AxManager mga plugin o module na idinagdag sa catalog mamaya ay awtomatikong lilitaw dito sa pamamagitan ng kategoryang axmanager.</string>
+    <string name="show_all_modules">Ipakita ang lahat ng mga module</string>
+
+    <!-- Download controls -->
+    <string name="download_pause">I-pause</string>
+    <string name="download_resume">Ipagpatuloy</string>
+    <string name="download_cancel">Kanselahin</string>
+    <string name="download_paused">Naka-pause</string>
+    <string name="error_download_incomplete">Hindi kumpleto ang pag-download, pakisubukang muli</string>
+    <string name="ready_saved">Na-save · %1$s</string>
+    <string name="open_file">Buksan ang file</string>
+    <string name="toast_file_open_failed">Hindi mabuksan ang file</string>
+    <string name="download_file_with_size">Mag-download ng file · %1$s</string>
+    <string name="download_file">Mag-download ng file</string>
+    <string name="installer_note_file">Ang file ay nai-save sa folder ng Pag-download ng app.</string>
+
+    <!-- Social links -->
+    <string name="social_title">Sundin LIGHT Krusher</string>
+    <string name="social_telegram">Telegram Grupo</string>
+    <string name="social_magisk">Magisk Module</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_website">LIGHT Site</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">I-update ang mga notification</string>
+    <string name="notification_channel_desc">Inaabisuhan kapag ang isang bagong LIGHT Repo na bersyon ay inilabas</string>
+    <string name="notification_update_title">Available ang LIGHT Repo v%1$s.</string>
+    <string name="notification_update_body">I-tap para buksan ang catalog at i-download ang pinakabagong bersyon.</string>
+    <string name="notification_generic_title">Update ng LIGHT Repo</string>
+</resources>

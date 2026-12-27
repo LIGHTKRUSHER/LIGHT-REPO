@@ -1,0 +1,126 @@
+<resources>
+    <string name="app_name">LIGHT Repo</string>
+
+    <!-- Header & stats -->
+    <string name="header_subtitle">Shizuku APK 目錄·LIGHT Krusher</string>
+    <string name="refresh_cd">重新整理</string>
+    <string name="total_downloads_label">下載總量</string>
+    <string name="downloads_unit">下載</string>
+    <string name="downloads_source">來自 GitHub Releases · 所有版本</string>
+    <string name="module_label">模組</string>
+    <string name="apk_label">APK</string>
+    <string name="source_official">官方 LIGHT 來源</string>
+    <string name="download_count">%1$s下載</string>
+
+    <!-- Search & list -->
+    <string name="search_placeholder">搜尋模組、標籤或版本...</string>
+    <string name="clear_search_cd">清除搜尋</string>
+    <string name="category_all">全部</string>
+    <string name="modules_title">模組</string>
+    <string name="search_results_count">%1$d %2$s 的結果</string>
+    <string name="catalog_count">%2$d 的 %1$d</string>
+    <string name="module_count">%1$d 模組</string>
+    <string name="detail_button">細節</string>
+    <string name="download_button_short">下載</string>
+    <string name="footer_stats">%1$s 下載 · %2$d APK 模組</string>
+    <string name="footer_version">LIGHT Repo v%1$s · 本機 Jetpack Compose</string>
+    <string name="footer_source">資料來源：github.com/LIGHTKRUSHER</string>
+
+    <!-- States & errors -->
+    <string name="error_banner_cache">更新失敗·顯示緩存</string>
+    <string name="error_banner_load">載入目錄失敗</string>
+    <string name="retry_short">重試</string>
+    <string name="retry_button">再試一次</string>
+    <string name="loading_catalog">正在從 GitHub 取得目錄...</string>
+    <string name="error_load_title">無法載入目錄</string>
+    <string name="empty_title">沒有匹配的模組</string>
+    <string name="empty_subtitle_query">嘗試其他關鍵字或重置搜尋。</string>
+    <string name="empty_subtitle_filter">嘗試重置過濾器。</string>
+    <string name="reset_search">重置搜尋</string>
+
+    <!-- Detail sheet -->
+    <string name="close_cd">關閉</string>
+    <string name="changelog_title">變更日誌</string>
+    <string name="changelog_subtitle">版本歷史記錄來自 GitHub Releases</string>
+    <string name="info_version">Version</string>
+    <string name="info_size">Size</string>
+    <string name="info_updated">Updated</string>
+    <string name="info_device">裝置</string>
+    <string name="info_author">Author</string>
+    <string name="info_source">Source</string>
+    <string name="open_link">打開 ↗</string>
+    <string name="latest_label">最新的</string>
+    <string name="changelog_empty">沒有可用的變更日誌。</string>
+    <string name="download_apk_with_size">下載 APK · %1$s</string>
+    <string name="download_apk">下載APK</string>
+    <string name="installer_note">下載完成後，Android 安裝程式會自動開啟。</string>
+
+    <!-- Download states -->
+    <string name="downloading">正在下載...</string>
+    <string name="downloading_percent">正在下載 %1$s</string>
+    <string name="ready_to_install">準備安裝·%1$s</string>
+    <string name="install_apk">安裝APK</string>
+    <string name="retry_compact">重試</string>
+    <string name="download_again">再次下載</string>
+    <string name="download_failed">失敗：%1$s</string>
+    <string name="retry_download_compact">再試一次</string>
+    <string name="retry_download">再次嘗試下載</string>
+
+    <!-- Install & toasts -->
+    <string name="toast_allow_install">首先允許從 LIGHT Repo 安裝應用</string>
+    <string name="toast_apk_not_ready">APK檔案尚未準備好，請重新下載</string>
+    <string name="toast_installer_failed">無法開啟安裝程式：%1$s</string>
+    <string name="toast_browser_failed">無法開啟瀏覽器</string>
+    <string name="unknown_error">未知</string>
+
+    <!-- ViewModel errors -->
+    <string name="error_empty_catalog">目錄為空</string>
+    <string name="error_load_catalog">載入目錄失敗</string>
+    <string name="error_file_unavailable">模組檔案尚不可用</string>
+    <string name="error_http">伺服器回傳 HTTP %1$d</string>
+    <string name="error_empty_file">文件為空</string>
+    <string name="error_timeout">連線逾時，請重試</string>
+    <string name="error_no_internet">沒有網路連線</string>
+    <string name="error_download_failed">下載失敗</string>
+
+    <!-- Category tabs -->
+    <string name="category_section_label">模組類別</string>
+    <string name="category_shizuku">Shizuku</string>
+    <string name="category_performance">表現</string>
+    <string name="category_tools">工具</string>
+    <string name="category_root">可選根</string>
+    <string name="category_catalog">目錄</string>
+
+    <!-- AxManager category -->
+    <string name="category_axmanager">AxManager</string>
+    <string name="empty_axmanager_title">還沒有 AxManager 插件/模組</string>
+    <string name="empty_axmanager_subtitle">稍後新增到目錄的 AxManager 外掛程式或模組將透過 axmanager 類別自動出現在此。</string>
+    <string name="show_all_modules">顯示所有模組</string>
+
+    <!-- Download controls -->
+    <string name="download_pause">暫停</string>
+    <string name="download_resume">恢復</string>
+    <string name="download_cancel">取消</string>
+    <string name="download_paused">已暫停</string>
+    <string name="error_download_incomplete">下載未完成，請重試</string>
+    <string name="ready_saved">已保存·%1$s</string>
+    <string name="open_file">開啟文件</string>
+    <string name="toast_file_open_failed">無法開啟文件</string>
+    <string name="download_file_with_size">下載檔案·%1$s</string>
+    <string name="download_file">下載文件</string>
+    <string name="installer_note_file">該檔案將保存到應用程式的下載資料夾中。</string>
+
+    <!-- Social links -->
+    <string name="social_title">關注 LIGHT Krusher</string>
+    <string name="social_telegram">Telegram 組</string>
+    <string name="social_magisk">Magisk Module</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_website">LIGHT 網站</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">更新通知</string>
+    <string name="notification_channel_desc">當新的 LIGHT Repo 版本發佈時發出通知</string>
+    <string name="notification_update_title">LIGHT Repo v%1$s 可用</string>
+    <string name="notification_update_body">點擊開啟目錄並下載最新版本。</string>
+    <string name="notification_generic_title">LIGHT Repo更新</string>
+</resources>

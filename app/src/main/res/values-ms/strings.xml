@@ -1,0 +1,126 @@
+<resources>
+    <string name="app_name">LIGHT Repo</string>
+
+    <!-- Header & stats -->
+    <string name="header_subtitle">Shizuku APK Katalog · LIGHT Krusher</string>
+    <string name="refresh_cd">Segarkan semula</string>
+    <string name="total_downloads_label">JUMLAH MUAT TURUN</string>
+    <string name="downloads_unit">muat turun</string>
+    <string name="downloads_source">Daripada GitHub Releases · semua versi</string>
+    <string name="module_label">MODUL</string>
+    <string name="apk_label">APK</string>
+    <string name="source_official">Sumber rasmi LIGHT.</string>
+    <string name="download_count">%1$s muat turun</string>
+
+    <!-- Search & list -->
+    <string name="search_placeholder">Cari modul, teg atau versi...</string>
+    <string name="clear_search_cd">Kosongkan carian</string>
+    <string name="category_all">Semua</string>
+    <string name="modules_title">Modul</string>
+    <string name="search_results_count">%1$d keputusan untuk %2$s</string>
+    <string name="catalog_count">%1$d daripada %2$d</string>
+    <string name="module_count">%1$d modul</string>
+    <string name="detail_button">Butiran</string>
+    <string name="download_button_short">Muat turun</string>
+    <string name="footer_stats">%1$s muat turun · %2$d APK modul</string>
+    <string name="footer_version">LIGHT Repo v%1$s · Asli Jetpack Compose</string>
+    <string name="footer_source">Sumber: github.com/LIGHTKRUSHER</string>
+
+    <!-- States & errors -->
+    <string name="error_banner_cache">Kemas kini gagal · menunjukkan cache</string>
+    <string name="error_banner_load">Gagal memuatkan katalog</string>
+    <string name="retry_short">Cuba semula</string>
+    <string name="retry_button">Cuba lagi</string>
+    <string name="loading_catalog">Mengambil katalog daripada GitHub...</string>
+    <string name="error_load_title">Tidak dapat memuatkan katalog</string>
+    <string name="empty_title">Tiada modul yang sepadan</string>
+    <string name="empty_subtitle_query">Cuba kata kunci lain atau tetapkan semula carian.</string>
+    <string name="empty_subtitle_filter">Cuba tetapkan semula penapis.</string>
+    <string name="reset_search">Tetapkan semula carian</string>
+
+    <!-- Detail sheet -->
+    <string name="close_cd">tutup</string>
+    <string name="changelog_title">CHANGELOG</string>
+    <string name="changelog_subtitle">Sejarah versi daripada GitHub Releases</string>
+    <string name="info_version">Version</string>
+    <string name="info_size">Size</string>
+    <string name="info_updated">Updated</string>
+    <string name="info_device">Peranti</string>
+    <string name="info_author">Author</string>
+    <string name="info_source">Source</string>
+    <string name="open_link">Buka ↗</string>
+    <string name="latest_label">TERKINI</string>
+    <string name="changelog_empty">Tiada log perubahan tersedia.</string>
+    <string name="download_apk_with_size">Muat turun APK · %1$s</string>
+    <string name="download_apk">Muat turun APK</string>
+    <string name="installer_note">Pemasang Android dibuka secara automatik sebaik sahaja muat turun selesai.</string>
+
+    <!-- Download states -->
+    <string name="downloading">Memuat turun...</string>
+    <string name="downloading_percent">Memuat turun %1$s</string>
+    <string name="ready_to_install">Sedia untuk dipasang · %1$s</string>
+    <string name="install_apk">Pasang APK</string>
+    <string name="retry_compact">Cuba semula</string>
+    <string name="download_again">Muat turun semula</string>
+    <string name="download_failed">Gagal: %1$s</string>
+    <string name="retry_download_compact">Cuba lagi</string>
+    <string name="retry_download">Cuba muat turun semula</string>
+
+    <!-- Install & toasts -->
+    <string name="toast_allow_install">Benarkan pemasangan apl daripada LIGHT Repo dahulu</string>
+    <string name="toast_apk_not_ready">APK fail belum sedia, sila muat turun semula</string>
+    <string name="toast_installer_failed">Tidak dapat membuka pemasang: %1$s</string>
+    <string name="toast_browser_failed">Tidak dapat membuka penyemak imbas</string>
+    <string name="unknown_error">tidak diketahui</string>
+
+    <!-- ViewModel errors -->
+    <string name="error_empty_catalog">Katalog kosong</string>
+    <string name="error_load_catalog">Gagal memuatkan katalog</string>
+    <string name="error_file_unavailable">Fail modul belum tersedia lagi</string>
+    <string name="error_http">Pelayan mengembalikan HTTP %1$d</string>
+    <string name="error_empty_file">Fail kosong</string>
+    <string name="error_timeout">Sambungan tamat masa, sila cuba lagi</string>
+    <string name="error_no_internet">Tiada sambungan internet</string>
+    <string name="error_download_failed">Muat turun gagal</string>
+
+    <!-- Category tabs -->
+    <string name="category_section_label">Kategori Modul</string>
+    <string name="category_shizuku">Shizuku</string>
+    <string name="category_performance">Prestasi</string>
+    <string name="category_tools">Alatan</string>
+    <string name="category_root">Akar Pilihan</string>
+    <string name="category_catalog">Katalog</string>
+
+    <!-- AxManager category -->
+    <string name="category_axmanager">AxManager</string>
+    <string name="empty_axmanager_title">Tiada AxManager pemalam/modul lagi</string>
+    <string name="empty_axmanager_subtitle">AxManager pemalam atau modul yang ditambahkan pada katalog kemudian akan muncul di sini secara automatik melalui kategori axmanager.</string>
+    <string name="show_all_modules">Tunjukkan semua modul</string>
+
+    <!-- Download controls -->
+    <string name="download_pause">jeda</string>
+    <string name="download_resume">Sambung semula</string>
+    <string name="download_cancel">Batal</string>
+    <string name="download_paused">Dijeda</string>
+    <string name="error_download_incomplete">Muat turun tidak lengkap, sila cuba lagi</string>
+    <string name="ready_saved">Disimpan · %1$s</string>
+    <string name="open_file">Buka fail</string>
+    <string name="toast_file_open_failed">Tidak dapat membuka fail</string>
+    <string name="download_file_with_size">Muat turun fail · %1$s</string>
+    <string name="download_file">Muat turun fail</string>
+    <string name="installer_note_file">Fail disimpan ke folder Muat turun apl.</string>
+
+    <!-- Social links -->
+    <string name="social_title">Ikuti LIGHT Krusher</string>
+    <string name="social_telegram">Telegram Kumpulan</string>
+    <string name="social_magisk">Magisk Module</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_website">LIGHT Tapak</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Kemas kini pemberitahuan</string>
+    <string name="notification_channel_desc">Memaklumkan apabila versi LIGHT Repo baharu dikeluarkan</string>
+    <string name="notification_update_title">LIGHT Repo v%1$s tersedia</string>
+    <string name="notification_update_body">Ketik untuk membuka katalog dan memuat turun versi terkini.</string>
+    <string name="notification_generic_title">LIGHT Repo kemas kini</string>
+</resources>

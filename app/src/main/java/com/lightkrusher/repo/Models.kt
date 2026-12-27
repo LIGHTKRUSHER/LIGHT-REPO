@@ -45,6 +45,66 @@ data class ModuleItem(
 object CatalogParser {
     const val BASE_URL = "https://lightkrusher.github.io/light-krusher-shizuku-repo/"
     const val CATALOG_URL = BASE_URL + "modules.json"
+    const val I18N_BASE_URL = BASE_URL + "i18n/"
+
+    /**
+     * Kode bahasa file i18n/<lang>.json untuk locale perangkat.
+     * String kosong berarti pakai modules.json asli (Bahasa Indonesia).
+     */
+    fun translateLangTag(locale: Locale): String {
+        val lang = locale.language.lowercase(Locale.ROOT)
+        return when (lang) {
+            "in", "id" -> ""
+            "en" -> "en"
+            "vi" -> "vi"
+            "tl", "fil" -> "tl"
+            "zh" -> {
+                val country = locale.country.uppercase(Locale.ROOT)
+                if (country == "TW" || country == "HK" || country == "MO") "zh-TW" else "zh-CN"
+            }
+            "pt" -> "pt-BR"
+            "ja" -> "ja"
+            "ms" -> "ms"
+            else -> "en"
+        }
+    }
+
+    fun applyTranslations(items: List<ModuleItem>, i18nJson: String): List<ModuleItem> {
+        val modules = try {
+            JSONObject(i18nJson).optJSONObject("modules")
+        } catch (_: Exception) {
+            null
+        } ?: return items
+        return items.map { item ->
+            val tr = modules.optJSONObject(item.id)
+            if (tr == null) {
+                item
+            } else {
+                val translatedTags = tr.optJSONArray("tags").stringList()
+                val trChangelog = LinkedHashMap<String, List<String>>()
+                val arr = tr.optJSONArray("changelog")
+                if (arr != null) {
+                    for (i in 0 until arr.length()) {
+                        val entry = arr.optJSONObject(i) ?: continue
+                        val version = entry.optString("version")
+                        val changes = entry.optJSONArray("changes").stringList()
+                        if (version.isNotBlank() && changes.isNotEmpty()) trChangelog[version] = changes
+                    }
+                }
+                val changelog = item.changelog.map { entry ->
+                    val changes = trChangelog[entry.version]
+                    if (changes.isNullOrEmpty()) entry else entry.copy(changes = changes)
+                }
+                item.copy(
+                    subtitle = tr.optString("subtitle").ifBlank { item.subtitle },
+                    description = tr.optString("description").ifBlank { item.description },
+                    requires = tr.optString("requires").ifBlank { item.requires },
+                    tags = translatedTags.ifEmpty { item.tags },
+                    changelog = changelog,
+                )
+            }
+        }
+    }
 
     fun parse(json: String): List<ModuleItem> {
         val root = JSONArray(json)

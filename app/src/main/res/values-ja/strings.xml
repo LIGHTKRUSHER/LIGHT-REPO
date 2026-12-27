@@ -1,0 +1,126 @@
+<resources>
+    <string name="app_name">LIGHT Repo</string>
+
+    <!-- Header & stats -->
+    <string name="header_subtitle">Shizuku APK カタログ · LIGHT Krusher</string>
+    <string name="refresh_cd">リフレッシュ</string>
+    <string name="total_downloads_label">総ダウンロード数</string>
+    <string name="downloads_unit">ダウンロード</string>
+    <string name="downloads_source">GitHub Releases から · すべてのバージョン</string>
+    <string name="module_label">モジュール</string>
+    <string name="apk_label">APK</string>
+    <string name="source_official">公式 LIGHT ソース</string>
+    <string name="download_count">%1$s ダウンロード数</string>
+
+    <!-- Search & list -->
+    <string name="search_placeholder">モジュール、タグ、またはバージョンを検索...</string>
+    <string name="clear_search_cd">検索をクリア</string>
+    <string name="category_all">全て</string>
+    <string name="modules_title">モジュール</string>
+    <string name="search_results_count">%2$s の %1$d の結果</string>
+    <string name="catalog_count">%1$d/%2$d</string>
+    <string name="module_count">%1$d モジュール</string>
+    <string name="detail_button">詳細</string>
+    <string name="download_button_short">ダウンロード</string>
+    <string name="footer_stats">%1$s ダウンロード · %2$d APK モジュール</string>
+    <string name="footer_version">LIGHT Repo v%1$s · ネイティブ Jetpack Compose</string>
+    <string name="footer_source">出典: github.com/LIGHTKRUSHER</string>
+
+    <!-- States & errors -->
+    <string name="error_banner_cache">更新に失敗しました。キャッシュが表示されています</string>
+    <string name="error_banner_load">カタログの読み込みに失敗しました</string>
+    <string name="retry_short">リトライ</string>
+    <string name="retry_button">もう一度やり直してください</string>
+    <string name="loading_catalog">GitHub からカタログを取得しています...</string>
+    <string name="error_load_title">カタログを読み込めませんでした</string>
+    <string name="empty_title">一致するモジュールがありません</string>
+    <string name="empty_subtitle_query">別のキーワードを試すか、検索をリセットしてください。</string>
+    <string name="empty_subtitle_filter">フィルターをリセットしてみてください。</string>
+    <string name="reset_search">検索をリセットする</string>
+
+    <!-- Detail sheet -->
+    <string name="close_cd">近い</string>
+    <string name="changelog_title">変更履歴</string>
+    <string name="changelog_subtitle">GitHub Releases からのバージョン履歴</string>
+    <string name="info_version">Version</string>
+    <string name="info_size">Size</string>
+    <string name="info_updated">Updated</string>
+    <string name="info_device">デバイス</string>
+    <string name="info_author">Author</string>
+    <string name="info_source">Source</string>
+    <string name="open_link">開く ↗</string>
+    <string name="latest_label">最新</string>
+    <string name="changelog_empty">利用可能な変更ログはありません。</string>
+    <string name="download_apk_with_size">ダウンロード APK · %1$s</string>
+    <string name="download_apk">ダウンロード APK</string>
+    <string name="installer_note">ダウンロードが完了すると、Android インストーラーが自動的に開きます。</string>
+
+    <!-- Download states -->
+    <string name="downloading">ダウンロード中...</string>
+    <string name="downloading_percent">%1$s をダウンロード中</string>
+    <string name="ready_to_install">インストールする準備ができました · %1$s</string>
+    <string name="install_apk">APK をインストールします</string>
+    <string name="retry_compact">リトライ</string>
+    <string name="download_again">再度ダウンロードする</string>
+    <string name="download_failed">失敗しました: %1$s</string>
+    <string name="retry_download_compact">もう一度やり直してください</string>
+    <string name="retry_download">もう一度ダウンロードしてみてください</string>
+
+    <!-- Install & toasts -->
+    <string name="toast_allow_install">最初に LIGHT Repo からのアプリのインストールを許可します</string>
+    <string name="toast_apk_not_ready">APK ファイルの準備ができていません。もう一度ダウンロードしてください</string>
+    <string name="toast_installer_failed">インストーラーを開けませんでした: %1$s</string>
+    <string name="toast_browser_failed">ブラウザを開けませんでした</string>
+    <string name="unknown_error">未知</string>
+
+    <!-- ViewModel errors -->
+    <string name="error_empty_catalog">カタログが空です</string>
+    <string name="error_load_catalog">カタログの読み込みに失敗しました</string>
+    <string name="error_file_unavailable">モジュールファイルはまだ利用できません</string>
+    <string name="error_http">サーバーが HTTP %1$d を返しました</string>
+    <string name="error_empty_file">ファイルが空です</string>
+    <string name="error_timeout">接続がタイムアウトしました。もう一度お試しください。</string>
+    <string name="error_no_internet">インターネット接続がありません</string>
+    <string name="error_download_failed">ダウンロードに失敗しました</string>
+
+    <!-- Category tabs -->
+    <string name="category_section_label">モジュールのカテゴリ</string>
+    <string name="category_shizuku">Shizuku</string>
+    <string name="category_performance">パフォーマンス</string>
+    <string name="category_tools">ツール</string>
+    <string name="category_root">オプションのルート</string>
+    <string name="category_catalog">カタログ</string>
+
+    <!-- AxManager category -->
+    <string name="category_axmanager">AxManager</string>
+    <string name="empty_axmanager_title">AxManager 個のプラグイン/モジュールがまだありません</string>
+    <string name="empty_axmanager_subtitle">後でカタログに追加された AxManager プラグインまたはモジュールは、axmanager カテゴリを介してここに自動的に表示されます。</string>
+    <string name="show_all_modules">すべてのモジュールを表示</string>
+
+    <!-- Download controls -->
+    <string name="download_pause">一時停止</string>
+    <string name="download_resume">再開する</string>
+    <string name="download_cancel">キャンセル</string>
+    <string name="download_paused">一時停止中</string>
+    <string name="error_download_incomplete">ダウンロードが不完全です。もう一度お試しください。</string>
+    <string name="ready_saved">保存しました · %1$s</string>
+    <string name="open_file">ファイルを開く</string>
+    <string name="toast_file_open_failed">ファイルを開けませんでした</string>
+    <string name="download_file_with_size">ダウンロードファイル · %1$s</string>
+    <string name="download_file">ファイルをダウンロードする</string>
+    <string name="installer_note_file">ファイルはアプリのダウンロード フォルダーに保存されます。</string>
+
+    <!-- Social links -->
+    <string name="social_title">LIGHT Krusherをフォローしてください</string>
+    <string name="social_telegram">Telegram グループ</string>
+    <string name="social_magisk">Magisk Module</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_website">LIGHT サイト</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">更新通知</string>
+    <string name="notification_channel_desc">新しい LIGHT Repo バージョンがリリースされたときに通知します</string>
+    <string name="notification_update_title">LIGHT Repo v%1$s が利用可能です</string>
+    <string name="notification_update_body">タップしてカタログを開き、最新バージョンをダウンロードします。</string>
+    <string name="notification_generic_title">LIGHT Repo 更新</string>
+</resources>

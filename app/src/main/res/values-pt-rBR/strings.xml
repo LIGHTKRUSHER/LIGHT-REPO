@@ -1,0 +1,126 @@
+<resources>
+    <string name="app_name">LIGHT Repo</string>
+
+    <!-- Header & stats -->
+    <string name="header_subtitle">Shizuku APK Catálogo · LIGHT Krusher</string>
+    <string name="refresh_cd">Atualizar</string>
+    <string name="total_downloads_label">TOTAL DE DOWNLOADS</string>
+    <string name="downloads_unit">downloads</string>
+    <string name="downloads_source">De GitHub Releases · todas as versões</string>
+    <string name="module_label">MÓDULOS</string>
+    <string name="apk_label">APK</string>
+    <string name="source_official">Fonte oficial LIGHT</string>
+    <string name="download_count">%1$s downloads</string>
+
+    <!-- Search & list -->
+    <string name="search_placeholder">Pesquise módulos, tags ou versões...</string>
+    <string name="clear_search_cd">Limpar pesquisa</string>
+    <string name="category_all">Todos</string>
+    <string name="modules_title">Módulos</string>
+    <string name="search_results_count">%1$d resultados para %2$s</string>
+    <string name="catalog_count">%1$d de %2$d</string>
+    <string name="module_count">%1$d módulos</string>
+    <string name="detail_button">Detalhes</string>
+    <string name="download_button_short">Baixar</string>
+    <string name="footer_stats">%1$s downloads · %2$d APK módulos</string>
+    <string name="footer_version">LIGHT Repo v%1$s · Nativo Jetpack Compose</string>
+    <string name="footer_source">Fonte: github.com/LIGHTKRUSHER</string>
+
+    <!-- States & errors -->
+    <string name="error_banner_cache">Falha na atualização · mostrando cache</string>
+    <string name="error_banner_load">Falha ao carregar o catálogo</string>
+    <string name="retry_short">Tentar novamente</string>
+    <string name="retry_button">Tente novamente</string>
+    <string name="loading_catalog">Buscando catálogo de GitHub...</string>
+    <string name="error_load_title">Não foi possível carregar o catálogo</string>
+    <string name="empty_title">Nenhum módulo correspondente</string>
+    <string name="empty_subtitle_query">Tente outra palavra-chave ou redefina a pesquisa.</string>
+    <string name="empty_subtitle_filter">Tente redefinir o filtro.</string>
+    <string name="reset_search">Redefinir pesquisa</string>
+
+    <!-- Detail sheet -->
+    <string name="close_cd">Fechar</string>
+    <string name="changelog_title">REGISTRO DE ALTERAÇÕES</string>
+    <string name="changelog_subtitle">Histórico de versões de GitHub Releases</string>
+    <string name="info_version">Version</string>
+    <string name="info_size">Size</string>
+    <string name="info_updated">Updated</string>
+    <string name="info_device">Dispositivo</string>
+    <string name="info_author">Author</string>
+    <string name="info_source">Source</string>
+    <string name="open_link">Abrir ↗</string>
+    <string name="latest_label">MAIS RECENTE</string>
+    <string name="changelog_empty">Nenhum registro de alterações disponível.</string>
+    <string name="download_apk_with_size">Baixar APK · %1$s</string>
+    <string name="download_apk">Baixar APK</string>
+    <string name="installer_note">O instalador Android abre automaticamente assim que o download termina.</string>
+
+    <!-- Download states -->
+    <string name="downloading">Baixando...</string>
+    <string name="downloading_percent">Baixando %1$s</string>
+    <string name="ready_to_install">Pronto para instalar · %1$s</string>
+    <string name="install_apk">Instalar APK</string>
+    <string name="retry_compact">Tentar novamente</string>
+    <string name="download_again">Baixe novamente</string>
+    <string name="download_failed">Falha: %1$s</string>
+    <string name="retry_download_compact">Tente novamente</string>
+    <string name="retry_download">Tente baixar novamente</string>
+
+    <!-- Install & toasts -->
+    <string name="toast_allow_install">Permitir instalações de aplicativos de LIGHT Repo primeiro</string>
+    <string name="toast_apk_not_ready">APK arquivo não está pronto, faça download novamente</string>
+    <string name="toast_installer_failed">Não foi possível abrir o instalador: %1$s</string>
+    <string name="toast_browser_failed">Não foi possível abrir o navegador</string>
+    <string name="unknown_error">desconhecido</string>
+
+    <!-- ViewModel errors -->
+    <string name="error_empty_catalog">O catálogo está vazio</string>
+    <string name="error_load_catalog">Falha ao carregar o catálogo</string>
+    <string name="error_file_unavailable">O arquivo do módulo ainda não está disponível</string>
+    <string name="error_http">Servidor retornou HTTP %1$d</string>
+    <string name="error_empty_file">O arquivo está vazio</string>
+    <string name="error_timeout">A conexão expirou. Tente novamente</string>
+    <string name="error_no_internet">Sem conexão com a internet</string>
+    <string name="error_download_failed">Falha no download</string>
+
+    <!-- Category tabs -->
+    <string name="category_section_label">Categorias de módulos</string>
+    <string name="category_shizuku">Shizuku</string>
+    <string name="category_performance">Desempenho</string>
+    <string name="category_tools">Ferramentas</string>
+    <string name="category_root">Raiz Opcional</string>
+    <string name="category_catalog">Catálogo</string>
+
+    <!-- AxManager category -->
+    <string name="category_axmanager">AxManager</string>
+    <string name="empty_axmanager_title">Ainda não há AxManager plugins/módulos</string>
+    <string name="empty_axmanager_subtitle">AxManager plugins ou módulos adicionados ao catálogo posteriormente aparecerão aqui automaticamente através da categoria axmanager.</string>
+    <string name="show_all_modules">Mostrar todos os módulos</string>
+
+    <!-- Download controls -->
+    <string name="download_pause">Pausa</string>
+    <string name="download_resume">Retomar</string>
+    <string name="download_cancel">Cancelar</string>
+    <string name="download_paused">Pausado</string>
+    <string name="error_download_incomplete">Download incompleto, tente novamente</string>
+    <string name="ready_saved">Salvo · %1$s</string>
+    <string name="open_file">Abrir arquivo</string>
+    <string name="toast_file_open_failed">Não foi possível abrir o arquivo</string>
+    <string name="download_file_with_size">Baixar arquivo · %1$s</string>
+    <string name="download_file">Baixar arquivo</string>
+    <string name="installer_note_file">O arquivo é salvo na pasta Download do aplicativo.</string>
+
+    <!-- Social links -->
+    <string name="social_title">Siga LIGHT Krusher</string>
+    <string name="social_telegram">Telegram Grupo</string>
+    <string name="social_magisk">Magisk Module</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_website">LIGHT Site</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Atualizar notificações</string>
+    <string name="notification_channel_desc">Notifica quando uma nova versão LIGHT Repo é lançada</string>
+    <string name="notification_update_title">LIGHT Repo v%1$s está disponível</string>
+    <string name="notification_update_body">Toque para abrir o catálogo e baixar a versão mais recente.</string>
+    <string name="notification_generic_title">LIGHT Repo atualização</string>
+</resources>

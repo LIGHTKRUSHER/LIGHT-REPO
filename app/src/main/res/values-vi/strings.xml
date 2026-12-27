@@ -1,0 +1,126 @@
+<resources>
+    <string name="app_name">LIGHT Repo</string>
+
+    <!-- Header & stats -->
+    <string name="header_subtitle">Shizuku APK Danh mục · LIGHT Krusher</string>
+    <string name="refresh_cd">Làm cho khỏe lại</string>
+    <string name="total_downloads_label">TỔNG SỐ LƯỢT TẢI XUỐNG</string>
+    <string name="downloads_unit">lượt tải xuống</string>
+    <string name="downloads_source">Từ GitHub Releases · tất cả các phiên bản</string>
+    <string name="module_label">MÔ-ĐUN</string>
+    <string name="apk_label">APK</string>
+    <string name="source_official">Nguồn LIGHT chính thức</string>
+    <string name="download_count">%1$s lượt tải xuống</string>
+
+    <!-- Search & list -->
+    <string name="search_placeholder">Tìm kiếm mô-đun, thẻ hoặc phiên bản...</string>
+    <string name="clear_search_cd">Xóa tìm kiếm</string>
+    <string name="category_all">Tất cả</string>
+    <string name="modules_title">Mô-đun</string>
+    <string name="search_results_count">%1$d kết quả cho %2$s</string>
+    <string name="catalog_count">%1$d của %2$d</string>
+    <string name="module_count">%1$d mô-đun</string>
+    <string name="detail_button">Chi tiết</string>
+    <string name="download_button_short">Tải xuống</string>
+    <string name="footer_stats">%1$s lượt tải xuống · %2$d APK mô-đun</string>
+    <string name="footer_version">LIGHT Repo v%1$s · Bản địa Jetpack Compose</string>
+    <string name="footer_source">Nguồn: github.com/LIGHTKRUSHER</string>
+
+    <!-- States & errors -->
+    <string name="error_banner_cache">Cập nhật không thành công · hiển thị bộ đệm</string>
+    <string name="error_banner_load">Không tải được danh mục</string>
+    <string name="retry_short">Thử lại</string>
+    <string name="retry_button">Thử lại</string>
+    <string name="loading_catalog">Đang tìm nạp danh mục từ GitHub...</string>
+    <string name="error_load_title">Không thể tải danh mục</string>
+    <string name="empty_title">Không có mô-đun phù hợp</string>
+    <string name="empty_subtitle_query">Hãy thử từ khóa khác hoặc đặt lại tìm kiếm.</string>
+    <string name="empty_subtitle_filter">Hãy thử đặt lại bộ lọc.</string>
+    <string name="reset_search">Đặt lại tìm kiếm</string>
+
+    <!-- Detail sheet -->
+    <string name="close_cd">Đóng</string>
+    <string name="changelog_title">ĐỔI ĐỔI</string>
+    <string name="changelog_subtitle">Lịch sử phiên bản từ GitHub Releases</string>
+    <string name="info_version">Version</string>
+    <string name="info_size">Size</string>
+    <string name="info_updated">Updated</string>
+    <string name="info_device">Thiết bị</string>
+    <string name="info_author">Author</string>
+    <string name="info_source">Source</string>
+    <string name="open_link">Mở ↗</string>
+    <string name="latest_label">MỚI NHẤT</string>
+    <string name="changelog_empty">Không có nhật ký thay đổi.</string>
+    <string name="download_apk_with_size">Tải xuống APK · %1$s</string>
+    <string name="download_apk">Tải xuống APK</string>
+    <string name="installer_note">Trình cài đặt Android sẽ tự động mở sau khi quá trình tải xuống hoàn tất.</string>
+
+    <!-- Download states -->
+    <string name="downloading">Đang tải xuống...</string>
+    <string name="downloading_percent">Đang tải xuống %1$s</string>
+    <string name="ready_to_install">Sẵn sàng cài đặt · %1$s</string>
+    <string name="install_apk">Cài đặt APK</string>
+    <string name="retry_compact">Thử lại</string>
+    <string name="download_again">Tải xuống lại</string>
+    <string name="download_failed">Không thành công: %1$s</string>
+    <string name="retry_download_compact">Thử lại</string>
+    <string name="retry_download">Hãy thử tải xuống lại</string>
+
+    <!-- Install & toasts -->
+    <string name="toast_allow_install">Cho phép cài đặt ứng dụng từ LIGHT Repo trước</string>
+    <string name="toast_apk_not_ready">Tệp APK chưa sẵn sàng, vui lòng tải xuống lại</string>
+    <string name="toast_installer_failed">Không thể mở trình cài đặt: %1$s</string>
+    <string name="toast_browser_failed">Không thể mở trình duyệt</string>
+    <string name="unknown_error">không rõ</string>
+
+    <!-- ViewModel errors -->
+    <string name="error_empty_catalog">Danh mục trống</string>
+    <string name="error_load_catalog">Không tải được danh mục</string>
+    <string name="error_file_unavailable">Tệp mô-đun chưa có sẵn</string>
+    <string name="error_http">Máy chủ trả về HTTP %1$d</string>
+    <string name="error_empty_file">Tệp trống</string>
+    <string name="error_timeout">Đã hết thời gian kết nối, vui lòng thử lại</string>
+    <string name="error_no_internet">Không có kết nối internet</string>
+    <string name="error_download_failed">Tải xuống không thành công</string>
+
+    <!-- Category tabs -->
+    <string name="category_section_label">Danh mục mô-đun</string>
+    <string name="category_shizuku">Shizuku</string>
+    <string name="category_performance">Hiệu suất</string>
+    <string name="category_tools">Công cụ</string>
+    <string name="category_root">Gốc tùy chọn</string>
+    <string name="category_catalog">Danh mục</string>
+
+    <!-- AxManager category -->
+    <string name="category_axmanager">AxManager</string>
+    <string name="empty_axmanager_title">Chưa có AxManager plugin/mô-đun</string>
+    <string name="empty_axmanager_subtitle">AxManager plugin hoặc mô-đun được thêm vào danh mục sau này sẽ tự động xuất hiện ở đây thông qua danh mục axmanager.</string>
+    <string name="show_all_modules">Hiển thị tất cả các mô-đun</string>
+
+    <!-- Download controls -->
+    <string name="download_pause">Tạm dừng</string>
+    <string name="download_resume">Bản tóm tắt</string>
+    <string name="download_cancel">Hủy bỏ</string>
+    <string name="download_paused">Đã tạm dừng</string>
+    <string name="error_download_incomplete">Tải xuống chưa hoàn tất, vui lòng thử lại</string>
+    <string name="ready_saved">Đã lưu · %1$s</string>
+    <string name="open_file">Mở tập tin</string>
+    <string name="toast_file_open_failed">Không thể mở tập tin</string>
+    <string name="download_file_with_size">Tải tập tin · %1$s</string>
+    <string name="download_file">Tải tập tin xuống</string>
+    <string name="installer_note_file">Tệp được lưu vào thư mục Tải xuống của ứng dụng.</string>
+
+    <!-- Social links -->
+    <string name="social_title">Theo dõi LIGHT Krusher</string>
+    <string name="social_telegram">Telegram Nhóm</string>
+    <string name="social_magisk">Magisk Module</string>
+    <string name="social_github">GitHub</string>
+    <string name="social_website">LIGHT Trang web</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Cập nhật thông báo</string>
+    <string name="notification_channel_desc">Thông báo khi có phiên bản LIGHT Repo mới được phát hành</string>
+    <string name="notification_update_title">LIGHT Repo v%1$s có sẵn</string>
+    <string name="notification_update_body">Nhấn để mở danh mục và tải xuống phiên bản mới nhất.</string>
+    <string name="notification_generic_title">LIGHT Repo cập nhật</string>
+</resources>

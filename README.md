@@ -18,7 +18,8 @@ Native Android catalog app for **LIGHT Krusher Shizuku Repo**, built with Kotlin
 - Footer social links with brand icons: Telegram group, Magisk Module profile, GitHub, and LIGHT site
 - FCM push notifications for new LIGHT Repo releases (topic `light_repo_updates`)
 - Native dark neon cyan/violet interface
-- Follows the device language: Indonesian on Indonesian system locales, English on all other locales
+- Full UI localization in 9 languages: English, Indonesian, Vietnamese, Filipino, Simplified Chinese, Traditional Chinese, Brazilian Portuguese, Japanese, and Malay
+- Catalog content (subtitles, descriptions, requirements, tags, and changelogs) is translated automatically whenever a new APK or AxManager plugin enters the catalog, with offline cache for the active language
 
 ## Notes
 

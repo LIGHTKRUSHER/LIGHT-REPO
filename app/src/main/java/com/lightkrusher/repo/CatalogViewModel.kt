@@ -25,6 +25,7 @@ import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
+import java.util.Locale
 
 data class CatalogUiState(
     val modules: List<ModuleItem> = emptyList(),
@@ -80,6 +81,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     private val app = application
     private val prefs = app.getSharedPreferences("repo_cache", Context.MODE_PRIVATE)
     private val catalogFile = File(app.filesDir, "catalog.json")
+    private val i18nFile = File(app.filesDir, "catalog_i18n.json")
 
     private val _state = MutableStateFlow(CatalogUiState())
     val state: StateFlow<CatalogUiState> = _state.asStateFlow()
@@ -143,11 +145,11 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     private fun loadCache() {
         try {
             if (!catalogFile.exists()) return
-            val items = CatalogParser.parse(catalogFile.readText(Charsets.UTF_8))
-            if (items.isEmpty()) return
+            val base = CatalogParser.parse(catalogFile.readText(Charsets.UTF_8))
+            if (base.isEmpty()) return
             _state.update {
                 it.copy(
-                    modules = items,
+                    modules = localize(base),
                     loading = false,
                     fromCache = true,
                     lastSync = prefs.getLong("saved_at", 0L),
@@ -155,6 +157,18 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
             }
         } catch (_: Exception) {
             // Cache rusak: abaikan, nanti ambil ulang dari jaringan.
+        }
+    }
+
+    private fun localize(base: List<ModuleItem>): List<ModuleItem> {
+        val lang = CatalogParser.translateLangTag(Locale.getDefault())
+        if (lang.isBlank()) return base
+        if (prefs.getString("catalog_lang", "") != lang) return base
+        if (!i18nFile.exists()) return base
+        return try {
+            CatalogParser.applyTranslations(base, i18nFile.readText(Charsets.UTF_8))
+        } catch (_: Exception) {
+            base
         }
     }
 
@@ -168,12 +182,41 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
                 val raw = withContext(Dispatchers.IO) {
                     fetchText("${CatalogParser.CATALOG_URL}?t=${System.currentTimeMillis()}")
                 }
-                val items = withContext(Dispatchers.Default) { CatalogParser.parse(raw) }
-                if (items.isEmpty()) throw IllegalStateException(app.getString(R.string.error_empty_catalog))
+                val base = withContext(Dispatchers.Default) { CatalogParser.parse(raw) }
+                if (base.isEmpty()) throw IllegalStateException(app.getString(R.string.error_empty_catalog))
+                val lang = CatalogParser.translateLangTag(Locale.getDefault())
+                val translation = if (lang.isBlank()) null else withContext(Dispatchers.IO) {
+                    try {
+                        fetchText("${CatalogParser.I18N_BASE_URL}$lang.json?t=${System.currentTimeMillis()}")
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+                val items = if (translation.isNullOrBlank()) base else withContext(Dispatchers.Default) {
+                    try {
+                        CatalogParser.applyTranslations(base, translation)
+                    } catch (_: Exception) {
+                        base
+                    }
+                }
                 val now = System.currentTimeMillis()
                 withContext(Dispatchers.IO) {
                     catalogFile.writeText(raw, Charsets.UTF_8)
-                    prefs.edit().putLong("saved_at", now).apply()
+                    if (!translation.isNullOrBlank() && lang.isNotBlank()) {
+                        i18nFile.writeText(translation, Charsets.UTF_8)
+                        prefs.edit()
+                            .putString("catalog_lang", lang)
+                            .putLong("saved_at", now)
+                            .apply()
+                    } else {
+                        if (i18nFile.exists()) i18nFile.delete()
+                        prefs.edit()
+                            .remove("catalog_lang")
+                            .putLong("saved_at", now)
+                            .apply()
+                    }
                 }
                 _state.value = CatalogUiState(
                     modules = items,
