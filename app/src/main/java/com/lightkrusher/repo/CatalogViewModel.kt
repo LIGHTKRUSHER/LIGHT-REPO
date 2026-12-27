@@ -35,6 +35,7 @@ data class CatalogUiState(
     val lastSync: Long = 0L,
     val stats: Map<String, Long> = emptyMap(),
     val statsLoading: Boolean = false,
+    val downloadUrls: Map<String, String> = emptyMap(),
 ) {
     fun downloadsFor(module: ModuleItem): Long =
         (stats[module.id] ?: module.downloads).coerceAtLeast(0L)
@@ -97,8 +98,9 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
 
     init {
         val cachedStats = loadStatsCache()
-        if (cachedStats.isNotEmpty()) {
-            _state.update { it.copy(stats = cachedStats) }
+        val cachedUrls = loadUrlsCache()
+        if (cachedStats.isNotEmpty() || cachedUrls.isNotEmpty()) {
+            _state.update { it.copy(stats = cachedStats, downloadUrls = cachedUrls) }
         }
         lastStatsAttempt = prefs.getLong("stats_at", 0L)
         loadCache()
@@ -114,6 +116,23 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
             while (keys.hasNext()) {
                 val key = keys.next()
                 out[key] = obj.optLong(key, 0L).coerceAtLeast(0L)
+            }
+            out
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    private fun loadUrlsCache(): Map<String, String> {
+        return try {
+            val raw = prefs.getString("urls_json", null) ?: return emptyMap()
+            val obj = JSONObject(raw)
+            val out = LinkedHashMap<String, String>()
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val value = obj.optString(key, "")
+                if (value.isNotBlank()) out[key] = value
             }
             out
         } catch (_: Exception) {
@@ -165,6 +184,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
                     lastSync = now,
                     stats = _state.value.stats,
                     statsLoading = _state.value.statsLoading,
+                    downloadUrls = _state.value.downloadUrls,
                 )
                 refreshStats(items)
             } catch (e: CancellationException) {
@@ -197,33 +217,42 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
                 coroutineScope {
                     targets.map { module ->
                         async {
-                            val count = try {
-                                fetchReleaseDownloads(module.source)
+                            val result = try {
+                                fetchReleaseStats(module.source)
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (_: Exception) {
                                 null
                             }
-                            module.id to count
+                            module.id to result
                         }
                     }.awaitAll()
                 }
             }
             val fresh = LinkedHashMap<String, Long>()
-            for ((id, count) in fetched) {
-                if (count != null) fresh[id] = count
+            val freshUrls = LinkedHashMap<String, String>()
+            for ((id, result) in fetched) {
+                if (result != null) {
+                    fresh[id] = result.downloads
+                    if (result.latestApkUrl != null) freshUrls[id] = result.latestApkUrl
+                }
             }
             if (fresh.isNotEmpty()) {
                 _state.update { state ->
                     val merged = LinkedHashMap(state.stats)
                     merged.putAll(fresh)
+                    val mergedUrls = LinkedHashMap(state.downloadUrls)
+                    mergedUrls.putAll(freshUrls)
                     val stored = JSONObject()
                     for ((key, value) in merged) stored.put(key, value)
+                    val storedUrls = JSONObject()
+                    for ((key, value) in mergedUrls) storedUrls.put(key, value)
                     prefs.edit()
                         .putString("stats_json", stored.toString())
+                        .putString("urls_json", storedUrls.toString())
                         .putLong("stats_at", System.currentTimeMillis())
                         .apply()
-                    state.copy(stats = merged, statsLoading = false)
+                    state.copy(stats = merged, downloadUrls = mergedUrls, statsLoading = false)
                 }
             } else {
                 _state.update { it.copy(statsLoading = false) }
@@ -231,23 +260,58 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    private fun fetchReleaseDownloads(source: String): Long {
+    private data class ReleaseStats(val downloads: Long, val latestApkUrl: String?)
+
+    private fun fetchReleaseStats(source: String): ReleaseStats {
         val raw = fetchText(
             url = "https://api.github.com/repos/$source/releases?per_page=100",
             accept = "application/vnd.github+json",
         )
         val releases = JSONArray(raw)
         var total = 0L
+        var latestApkUrl: String? = null
         for (i in 0 until releases.length()) {
-            val assets = releases.optJSONObject(i)?.optJSONArray("assets") ?: continue
+            val release = releases.optJSONObject(i) ?: continue
+            val assets = release.optJSONArray("assets") ?: continue
             for (j in 0 until assets.length()) {
                 val asset = assets.optJSONObject(j) ?: continue
-                if (asset.optString("name").endsWith(".apk", ignoreCase = true)) {
-                    total += asset.optLong("download_count", 0L).coerceAtLeast(0L)
+                if (!asset.optString("name").endsWith(".apk", ignoreCase = true)) continue
+                total += asset.optLong("download_count", 0L).coerceAtLeast(0L)
+                if (latestApkUrl == null && !release.optBoolean("draft") && !release.optBoolean("prerelease")) {
+                    val assetName = asset.optString("name")
+                    val url = asset.optString("browser_download_url")
+                    if (url.isNotBlank() && !Regex("debug|unsigned", RegexOption.IGNORE_CASE).containsMatchIn(assetName)) {
+                        latestApkUrl = url
+                    }
                 }
             }
         }
-        return total
+        if (latestApkUrl == null) {
+            for (i in 0 until releases.length()) {
+                val release = releases.optJSONObject(i) ?: continue
+                if (release.optBoolean("draft") || release.optBoolean("prerelease")) continue
+                val assets = release.optJSONArray("assets") ?: continue
+                for (j in 0 until assets.length()) {
+                    val asset = assets.optJSONObject(j) ?: continue
+                    if (!asset.optString("name").endsWith(".apk", ignoreCase = true)) continue
+                    val url = asset.optString("browser_download_url")
+                    if (url.isNotBlank()) {
+                        latestApkUrl = url
+                        break
+                    }
+                }
+                if (latestApkUrl != null) break
+            }
+        }
+        return ReleaseStats(total, latestApkUrl)
+    }
+
+    private fun downloadUrlFor(module: ModuleItem): String {
+        val releaseUrl = _state.value.downloadUrls[module.id]
+        if (!releaseUrl.isNullOrBlank() && (module.version.isBlank() || releaseUrl.contains(module.version, ignoreCase = true))) {
+            return releaseUrl
+        }
+        return CatalogParser.resolveUrl(module.file)
     }
 
     fun downloadModule(module: ModuleItem) {
@@ -259,7 +323,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
             }
             else -> Unit
         }
-        val url = CatalogParser.resolveUrl(module.file)
+        val url = downloadUrlFor(module)
         if (url.isBlank()) {
             _download.value = DownloadState.Failed(module.id, app.getString(R.string.error_file_unavailable))
             return
@@ -281,7 +345,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
             _download.value = DownloadState.Failed(paused.moduleId, app.getString(R.string.error_file_unavailable))
             return
         }
-        val url = CatalogParser.resolveUrl(module.file)
+        val url = downloadUrlFor(module)
         if (url.isBlank()) {
             _download.value = DownloadState.Failed(module.id, app.getString(R.string.error_file_unavailable))
             return
