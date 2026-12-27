@@ -133,13 +133,13 @@ jobs:
             ### Features
             - Live module catalog synced from the official LIGHT Krusher Shizuku Repo catalog, with offline cache
             - Total download counter displayed at the top of the catalog
-            - Per-module download counts on every module card and detail sheet, based on GitHub Releases asset statistics
+            - Per-module download counts on every module card and detail sheet, based on GitHub Releases asset statistics for APK, ZIP, and HTML assets
             - Magisk-style category tab bar above the catalog with live module counts (Shizuku, AxManager, Performance, Tools, Optional Root, Catalog)
             - AxManager category is ready for zip/html AxManager plugins and modules via the `axmanager` category in `modules.json`
             - Search across module names, tags, versions, and descriptions
             - Module detail sheet with description, version, size, update date, device requirements, author, source link, and per-version changelog
             - In-app downloader with progress bar, pause, resume, and cancel controls; stable filenames keep updates in place
-            - In-app APK downloads go directly to GitHub Releases assets, so every download from LIGHT Repo counts in the release statistics; local filenames stay stable
+            - In-app APK and plugin ZIP downloads go directly to GitHub Releases assets, so every download from LIGHT Repo counts in the release statistics; local filenames stay stable
             - APK files open the Android package installer automatically; non-APK modules (zip/html) are saved and can be opened from the app
             - New neon lightning app icon and header logo from LIGHT branding
             - Footer social links with brand icons: Telegram group, Magisk Module profile, GitHub, and LIGHT site

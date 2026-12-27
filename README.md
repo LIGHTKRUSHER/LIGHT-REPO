@@ -6,13 +6,13 @@ Native Android catalog app for **LIGHT Krusher Shizuku Repo**, built with Kotlin
 
 - Live module catalog synced from the official LIGHT Krusher Shizuku Repo catalog, with offline cache
 - Total download counter displayed at the top of the catalog
-- Per-module download counts on every module card and detail sheet, based on GitHub Releases asset statistics
+- Per-module download counts on every module card and detail sheet, based on GitHub Releases asset statistics for APK, ZIP, and HTML assets
 - Magisk-style category tab bar above the catalog with live module counts (Shizuku, AxManager, Performance, Tools, Optional Root, Catalog)
 - AxManager tab is ready for zip/html AxManager plugins and modules: add `"categories": ["axmanager"]` to a catalog entry and it appears there automatically
 - Search across module names, tags, versions, and descriptions
 - Module detail sheet with description, version, size, update date, device requirements, author, source link, and per-version changelog
 - In-app downloader with progress bar plus **pause, resume, and cancel** controls; files keep stable filenames so updates replace the previous file
-- APK downloads go directly to GitHub Releases assets, so every download from LIGHT Repo counts in the release statistics while local filenames stay stable
+- APK and plugin ZIP downloads go directly to GitHub Releases assets, so every download from LIGHT Repo counts in the release statistics while local filenames stay stable
 - Automatic Android package installer launch for APKs; non-APK modules (zip/html) are saved and can be opened from the app
 - New neon lightning app icon and header logo from LIGHT branding
 - Footer social links with brand icons: Telegram group, Magisk Module profile, GitHub, and LIGHT site

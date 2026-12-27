@@ -38,7 +38,7 @@ data class CatalogUiState(
     val downloadUrls: Map<String, String> = emptyMap(),
 ) {
     fun downloadsFor(module: ModuleItem): Long =
-        (stats[module.id] ?: module.downloads).coerceAtLeast(0L)
+        maxOf(stats[module.id] ?: 0L, module.downloads).coerceAtLeast(0L)
 
     val totalDownloads: Long
         get() = modules.sumOf { downloadsFor(it) }
@@ -262,6 +262,11 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
 
     private data class ReleaseStats(val downloads: Long, val latestApkUrl: String?)
 
+    private fun isDownloadableAsset(name: String): Boolean {
+        val lower = name.lowercase()
+        return lower.endsWith(".apk") || lower.endsWith(".zip") || lower.endsWith(".html") || lower.endsWith(".htm")
+    }
+
     private fun fetchReleaseStats(source: String): ReleaseStats {
         val raw = fetchText(
             url = "https://api.github.com/repos/$source/releases?per_page=100",
@@ -275,10 +280,10 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
             val assets = release.optJSONArray("assets") ?: continue
             for (j in 0 until assets.length()) {
                 val asset = assets.optJSONObject(j) ?: continue
-                if (!asset.optString("name").endsWith(".apk", ignoreCase = true)) continue
+                val assetName = asset.optString("name")
+                if (!isDownloadableAsset(assetName)) continue
                 total += asset.optLong("download_count", 0L).coerceAtLeast(0L)
                 if (latestApkUrl == null && !release.optBoolean("draft") && !release.optBoolean("prerelease")) {
-                    val assetName = asset.optString("name")
                     val url = asset.optString("browser_download_url")
                     if (url.isNotBlank() && !Regex("debug|unsigned", RegexOption.IGNORE_CASE).containsMatchIn(assetName)) {
                         latestApkUrl = url
@@ -293,7 +298,8 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
                 val assets = release.optJSONArray("assets") ?: continue
                 for (j in 0 until assets.length()) {
                     val asset = assets.optJSONObject(j) ?: continue
-                    if (!asset.optString("name").endsWith(".apk", ignoreCase = true)) continue
+                    val assetName = asset.optString("name")
+                    if (!isDownloadableAsset(assetName)) continue
                     val url = asset.optString("browser_download_url")
                     if (url.isNotBlank()) {
                         latestApkUrl = url
