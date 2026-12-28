@@ -101,3 +101,24 @@ fun openDownloadedFile(context: Context, path: String, fileName: String) {
         Toast.makeText(context, context.getString(R.string.toast_file_open_failed), Toast.LENGTH_LONG).show()
     }
 }
+
+fun shareModule(context: Context, module: ModuleItem) {
+    val link = "${CatalogParser.BASE_URL}#${module.id}"
+    val text = context.getString(
+        R.string.share_text,
+        module.name,
+        module.version,
+        module.subtitle,
+        link,
+    )
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, module.name)
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    try {
+        context.startActivity(Intent.createChooser(send, context.getString(R.string.share_via)))
+    } catch (_: Exception) {
+        Toast.makeText(context, context.getString(R.string.toast_browser_failed), Toast.LENGTH_SHORT).show()
+    }
+}

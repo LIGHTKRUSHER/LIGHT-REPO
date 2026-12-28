@@ -13,8 +13,8 @@ android {
         applicationId = "com.lightkrusher.repo"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.0.7"
+        versionCode = 9
+        versionName = "1.0.8"
     }
 
     buildTypes {
@@ -64,6 +64,8 @@ dependencies {
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.material3:material3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("io.coil-kt:coil-compose:2.7.0")
     val firebaseBom = platform("com.google.firebase:firebase-bom:35.3.0")
     implementation(firebaseBom)
     implementation("com.google.firebase:firebase-messaging")

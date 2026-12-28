@@ -1,8 +1,10 @@
 package com.lightkrusher.repo
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -32,16 +35,24 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -49,6 +60,10 @@ fun ModuleDetailSheet(
     module: ModuleItem,
     downloads: Long,
     download: DownloadState,
+    isFavorite: Boolean,
+    installState: ModuleInstallState,
+    compatibility: CompatibilityInfo,
+    device: DeviceProfile,
     onDismiss: () -> Unit,
     onDownload: () -> Unit,
     onInstall: (DownloadState.Done) -> Unit,
@@ -56,6 +71,8 @@ fun ModuleDetailSheet(
     onResume: () -> Unit,
     onCancel: () -> Unit,
     onOpenSource: (ModuleItem) -> Unit,
+    onToggleFavorite: () -> Unit,
+    onShare: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val running = download.runningFor(module.id)
@@ -134,6 +151,30 @@ fun ModuleDetailSheet(
                     }
                 }
                 IconButton(
+                    onClick = onToggleFavorite,
+                    modifier = Modifier.size(34.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(if (isFavorite) R.drawable.ic_star else R.drawable.ic_star_outline),
+                        contentDescription = stringResource(
+                            if (isFavorite) R.string.favorite_remove_cd else R.string.favorite_add_cd
+                        ),
+                        tint = if (isFavorite) RepoAmber else RepoMuted,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
+                IconButton(
+                    onClick = onShare,
+                    modifier = Modifier.size(34.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_share),
+                        contentDescription = stringResource(R.string.share_module),
+                        tint = RepoMuted,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                IconButton(
                     onClick = onDismiss,
                     modifier = Modifier.size(36.dp),
                 ) {
@@ -160,6 +201,52 @@ fun ModuleDetailSheet(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     module.tags.forEach { tag -> TagChip(tag) }
+                }
+            }
+
+            if (installState.installed || compatibility.level == CompatLevel.WARN) {
+                Spacer(Modifier.height(10.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (installState.installed) {
+                        if (installState.hasUpdate) {
+                            StatusChip(
+                                text = stringResource(R.string.badge_update_version, module.version),
+                                color = RepoAmber,
+                                iconRes = R.drawable.ic_download,
+                            )
+                        } else {
+                            StatusChip(
+                                text = stringResource(R.string.badge_installed),
+                                color = RepoGreen,
+                                iconRes = R.drawable.ic_verified,
+                            )
+                        }
+                    }
+                    if (compatibility.level == CompatLevel.WARN) {
+                        StatusChip(
+                            text = stringResource(compatibility.labelRes),
+                            color = RepoAmber,
+                        )
+                    }
+                }
+            }
+
+            if (module.screenshots.isNotEmpty()) {
+                Spacer(Modifier.height(14.dp))
+                SectionTitle(title = stringResource(R.string.screenshots_title))
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    module.screenshots.forEach { path ->
+                        ScreenshotThumb(url = CatalogParser.resolveUrl(path))
+                    }
                 }
             }
 
@@ -260,7 +347,13 @@ fun ModuleDetailSheet(
             }
 
             Spacer(Modifier.height(14.dp))
-            InfoCard(module = module, onOpenSource = onOpenSource)
+            InfoCard(
+                module = module,
+                installState = installState,
+                compatibility = compatibility,
+                device = device,
+                onOpenSource = onOpenSource,
+            )
 
             if (module.changelog.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
@@ -281,8 +374,72 @@ fun ModuleDetailSheet(
 }
 
 @Composable
+private fun ScreenshotThumb(url: String) {
+    var preview by remember(url) { mutableStateOf(false) }
+    AsyncImage(
+        model = url,
+        contentDescription = stringResource(R.string.screenshot_cd),
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .width(150.dp)
+            .height(267.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(RepoCardHigh)
+            .border(1.dp, RepoOutlineSoft, RoundedCornerShape(14.dp))
+            .clickable { preview = true },
+    )
+    if (preview) {
+        Dialog(
+            onDismissRequest = { preview = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xEE000000))
+                    .clickable { preview = false },
+            ) {
+                AsyncImage(
+                    model = url,
+                    contentDescription = stringResource(R.string.screenshot_cd),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(12.dp),
+                )
+                IconButton(
+                    onClick = { preview = false },
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.close_cd),
+                        tint = RepoText,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun deviceSummary(device: DeviceProfile): String {
+    val parts = ArrayList<String>()
+    parts += stringResource(R.string.device_android, Build.VERSION.RELEASE)
+    if (device.ramGb > 0) parts += stringResource(R.string.device_ram, device.ramGb)
+    parts += stringResource(if (device.shizukuInstalled) R.string.device_shizuku_on else R.string.device_shizuku_off)
+    parts += stringResource(if (device.rootAvailable) R.string.device_root_on else R.string.device_root_off)
+    return parts.joinToString(" · ")
+}
+
+@Composable
 private fun InfoCard(
     module: ModuleItem,
+    installState: ModuleInstallState,
+    compatibility: CompatibilityInfo,
+    device: DeviceProfile,
     onOpenSource: (ModuleItem) -> Unit,
 ) {
     Column(
@@ -300,6 +457,26 @@ private fun InfoCard(
         InfoRow(
             label = stringResource(R.string.info_updated),
             value = CatalogParser.formatDate(module.updated).ifBlank { "-" },
+        )
+        if (installState.installed) {
+            InfoDivider()
+            InfoRow(
+                label = stringResource(R.string.info_installed),
+                value = stringResource(
+                    R.string.installed_version_value,
+                    installState.installedVersion.ifBlank { "-" },
+                ),
+            )
+        }
+        InfoDivider()
+        InfoRow(
+            label = stringResource(R.string.info_compatibility),
+            value = stringResource(compatibility.labelRes),
+        )
+        InfoDivider()
+        InfoRow(
+            label = stringResource(R.string.info_device_profile),
+            value = deviceSummary(device),
         )
         if (module.requires.isNotBlank()) {
             InfoDivider()

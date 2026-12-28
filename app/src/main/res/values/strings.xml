@@ -123,4 +123,102 @@
     <string name="notification_update_title">LIGHT Repo v%1$s is available</string>
     <string name="notification_update_body">Tap to open the catalog and download the latest version.</string>
     <string name="notification_generic_title">LIGHT Repo update</string>
+
+    <!-- Settings & language picker -->
+    <string name="settings_cd">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_language_section">App Language</string>
+    <string name="language_system">Follow system</string>
+    <string name="language_system_desc">Uses the Android system language</string>
+    <string name="language_note">UI and catalog translations change immediately.</string>
+    <string name="settings_update_section">Background Update Check</string>
+    <string name="settings_auto_update">Check for updates automatically</string>
+    <string name="settings_auto_update_desc">Periodic check every 12 hours using WorkManager</string>
+    <string name="settings_wifi_only">Wi-Fi only</string>
+    <string name="settings_wifi_only_desc">Only check updates on unmetered networks</string>
+    <string name="settings_history_row">Download history</string>
+    <string name="settings_about_row">About LIGHT Repo</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_official_links">Official links</string>
+    <string name="bg_update_channel_name">Background update check</string>
+    <string name="bg_update_channel_desc">Notifies when a newer LIGHT Repo release is available</string>
+    <string name="bg_update_title">LIGHT Repo v%1$s is available</string>
+    <string name="bg_update_body">Tap to open LIGHT Repo and download the latest update.</string>
+
+    <!-- Self update banner -->
+    <string name="self_update_title">Update available · v%1$s</string>
+    <string name="self_update_desc">New LIGHT Repo version is ready to download</string>
+    <string name="self_update_button">Update now</string>
+    <string name="self_update_downloading">Downloading update %1$s</string>
+
+    <!-- Queue & checksum -->
+    <string name="queue_title">Download queue (%1$d)</string>
+    <string name="queue_clear">Clear queue</string>
+    <string name="queue_remove_cd">Remove from queue</string>
+    <string name="badge_queued">Queued</string>
+    <string name="queued_button">Queued</string>
+    <string name="checksum_verified">SHA-256 verified</string>
+    <string name="error_checksum_mismatch">SHA-256 checksum mismatch, file discarded</string>
+
+    <!-- Installed & compatibility -->
+    <string name="badge_installed">Installed</string>
+    <string name="badge_update">Update available</string>
+    <string name="badge_update_version">Update · %1$s</string>
+    <string name="update_button">Update</string>
+    <string name="compat_ok">Compatible with this device</string>
+    <string name="compat_needs_shizuku">Shizuku not detected</string>
+    <string name="compat_low_ram">May be heavy on low RAM</string>
+    <string name="info_installed">Installed</string>
+    <string name="info_compatibility">Compatibility</string>
+    <string name="info_device_profile">Device info</string>
+    <string name="device_android">Android %1$s</string>
+    <string name="device_ram">%1$d GB RAM</string>
+    <string name="device_shizuku_on">Shizuku detected</string>
+    <string name="device_shizuku_off">Shizuku not detected</string>
+    <string name="device_root_on">Root available</string>
+    <string name="device_root_off">Non-root</string>
+    <string name="installed_version_value">%1$s installed</string>
+    <string name="filter_installed">Installed</string>
+    <string name="filter_compatible">Compatible</string>
+
+    <!-- Favorites, presets & sort -->
+    <string name="favorites_title">Favorites</string>
+    <string name="favorite_add_cd">Add to favorites</string>
+    <string name="favorite_remove_cd">Remove from favorites</string>
+    <string name="empty_favorites_title">No favorite modules yet</string>
+    <string name="empty_favorites_subtitle">Tap the star on a module card to save it here.</string>
+    <string name="presets_title">Preset Packs</string>
+    <string name="preset_gaming_title">Gaming Starter Pack</string>
+    <string name="preset_gaming_desc">Pulse + Flow + APEX</string>
+    <string name="preset_daily_title">Daily &amp; Battery Pack</string>
+    <string name="preset_daily_desc">Zenith + Multitool + VANGUARD</string>
+    <string name="preset_sheet_subtitle">Ready-to-install bundle</string>
+    <string name="preset_download_all">Download all</string>
+    <string name="preset_modules_count">%1$d modules</string>
+    <string name="sort_prefix">Sort: %1$s</string>
+    <string name="sort_default">Default</string>
+    <string name="sort_newest">Newest</string>
+    <string name="sort_popular">Most downloaded</string>
+    <string name="sort_name">Name A–Z</string>
+    <string name="sort_size">Largest size</string>
+
+    <!-- What's New feed -->
+    <string name="whats_new_title">What\'s New</string>
+    <string name="whats_new_banner_title">What\'s New</string>
+    <string name="whats_new_banner_subtitle">Latest releases across the LIGHT catalog</string>
+    <string name="whats_new_empty">No changelog entries yet.</string>
+    <string name="whats_new_subtitle">All module updates from GitHub Releases</string>
+
+    <!-- Screenshots, share & history -->
+    <string name="screenshots_title">SCREENSHOTS</string>
+    <string name="screenshot_cd">Module screenshot</string>
+    <string name="share_module">Share module</string>
+    <string name="share_via">Share via</string>
+    <string name="share_text">%1$s %2$s — %3$s\n%4$s</string>
+    <string name="history_title">Download History</string>
+    <string name="history_subtitle">Recent downloaded modules</string>
+    <string name="history_empty">No downloads yet.</string>
+    <string name="history_removed">File no longer exists</string>
+    <string name="history_open">Open</string>
+    <string name="history_reinstall">Install</string>
 </resources>

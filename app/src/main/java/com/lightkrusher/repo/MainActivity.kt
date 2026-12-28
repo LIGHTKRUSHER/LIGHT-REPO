@@ -1,6 +1,8 @@
 package com.lightkrusher.repo
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -21,21 +23,51 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 class MainActivity : ComponentActivity() {
+    private val deepLinkModuleId = mutableStateOf<String?>(null)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
+        deepLinkModuleId.value = moduleIdFromIntent(intent)
         UpdateNotifications.ensureChannel(this)
         UpdateNotifications.subscribeToUpdates()
+        SelfUpdate.schedule(this)
         setContent {
             LightRepoTheme {
                 RequestNotificationPermission()
                 val vm: CatalogViewModel = viewModel()
-                RepoApp(vm)
+                RepoApp(
+                    vm = vm,
+                    deepLinkModuleId = deepLinkModuleId.value,
+                    onDeepLinkHandled = { deepLinkModuleId.value = null },
+                    onPickLanguage = { tag ->
+                        AppLanguage.setTag(this, tag)
+                        recreate()
+                    },
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        deepLinkModuleId.value = moduleIdFromIntent(intent)
+    }
+
+    private fun moduleIdFromIntent(intent: Intent?): String? {
+        val data = intent?.data ?: return null
+        if (!"lightrepo".equals(data.scheme, ignoreCase = true)) return null
+        if (!"module".equals(data.host, ignoreCase = true)) return null
+        val id = data.lastPathSegment?.trim().orEmpty()
+        return id.takeIf { it.isNotBlank() }
     }
 }
 

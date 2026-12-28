@@ -103,6 +103,40 @@ fun VersionPill(text: String) {
 }
 
 @Composable
+fun StatusChip(
+    text: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    iconRes: Int = 0,
+) {
+    if (text.isBlank()) return
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(7.dp))
+            .background(color.copy(alpha = 0.12f))
+            .border(1.dp, color.copy(alpha = 0.45f), RoundedCornerShape(7.dp))
+            .padding(horizontal = 7.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (iconRes != 0) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(11.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = color,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
 fun TagChip(text: String, color: Color = RepoMuted) {
     if (text.isBlank()) return
     Text(
@@ -380,6 +414,23 @@ fun DownloadDoneBlock(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+        if (done.verified) {
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_verified),
+                    contentDescription = null,
+                    tint = RepoCyan,
+                    modifier = Modifier.size(13.dp),
+                )
+                Spacer(Modifier.width(5.dp))
+                Text(
+                    text = stringResource(R.string.checksum_verified),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = RepoCyan,
+                )
+            }
         }
         Spacer(Modifier.height(8.dp))
         Row(

@@ -31,6 +31,9 @@ data class ModuleItem(
     val file: String,
     val downloads: Long,
     val changelog: List<ChangelogEntry>,
+    val packageName: String = "",
+    val screenshots: List<String> = emptyList(),
+    val checksum: String = "",
 ) {
     val badgeLetter: String
         get() = name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "L"
@@ -40,6 +43,104 @@ data class ModuleItem(
 
     val hasDownload: Boolean
         get() = file.isNotBlank()
+}
+
+data class QueueItem(
+    val moduleId: String,
+    val name: String,
+    val version: String,
+)
+
+data class HistoryEntry(
+    val moduleId: String,
+    val name: String,
+    val fileName: String,
+    val path: String,
+    val size: Long,
+    val version: String,
+    val timestamp: Long,
+    val verified: Boolean,
+)
+
+data class PresetPack(
+    val id: String,
+    val titleRes: Int,
+    val descriptionRes: Int,
+    val moduleIds: List<String>,
+)
+
+enum class SortOrder(val labelRes: Int) {
+    DEFAULT(R.string.sort_default),
+    NEWEST(R.string.sort_newest),
+    POPULAR(R.string.sort_popular),
+    NAME(R.string.sort_name),
+    SIZE(R.string.sort_size),
+}
+
+object PresetPacks {
+    val all: List<PresetPack> = listOf(
+        PresetPack(
+            id = "gaming",
+            titleRes = R.string.preset_gaming_title,
+            descriptionRes = R.string.preset_gaming_desc,
+            moduleIds = listOf("light-pulse", "light-flow", "light-apex"),
+        ),
+        PresetPack(
+            id = "daily",
+            titleRes = R.string.preset_daily_title,
+            descriptionRes = R.string.preset_daily_desc,
+            moduleIds = listOf("light-zenith", "light-multitool", "light-vanguard"),
+        ),
+    )
+
+    fun modulesFor(pack: PresetPack, modules: List<ModuleItem>): List<ModuleItem> =
+        pack.moduleIds.mapNotNull { id -> modules.firstOrNull { it.id == id } }
+}
+
+object HistoryCodec {
+    fun toJson(entries: List<HistoryEntry>): String {
+        val arr = JSONArray()
+        for (entry in entries) {
+            arr.put(
+                JSONObject()
+                    .put("moduleId", entry.moduleId)
+                    .put("name", entry.name)
+                    .put("fileName", entry.fileName)
+                    .put("path", entry.path)
+                    .put("size", entry.size)
+                    .put("version", entry.version)
+                    .put("timestamp", entry.timestamp)
+                    .put("verified", entry.verified)
+            )
+        }
+        return arr.toString()
+    }
+
+    fun fromJson(raw: String?): List<HistoryEntry> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            val out = ArrayList<HistoryEntry>(arr.length())
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val fileName = obj.optString("fileName")
+                if (fileName.isBlank()) continue
+                out += HistoryEntry(
+                    moduleId = obj.optString("moduleId"),
+                    name = obj.optString("name").ifBlank { fileName },
+                    fileName = fileName,
+                    path = obj.optString("path"),
+                    size = obj.optLong("size", 0L),
+                    version = obj.optString("version"),
+                    timestamp = obj.optLong("timestamp", 0L),
+                    verified = obj.optBoolean("verified", false),
+                )
+            }
+            out
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
 }
 
 object CatalogParser {
@@ -138,6 +239,9 @@ object CatalogParser {
                 file = obj.optString("file"),
                 downloads = obj.optLong("downloads", 0L).coerceAtLeast(0L),
                 changelog = changelog,
+                packageName = obj.optString("package").trim(),
+                screenshots = obj.optJSONArray("screenshots").stringList(),
+                checksum = obj.optString("sha256").ifBlank { obj.optString("digest") }.trim(),
             )
         }
         return result
@@ -227,7 +331,12 @@ object CatalogParser {
         if (raw.isBlank()) return ""
         return try {
             val date = LocalDate.parse(raw)
-            val locale = if (isIndonesian(Locale.getDefault())) Locale("id", "ID") else Locale.ENGLISH
+            val active = AppLanguage.currentLocale()
+            val locale = when {
+                isIndonesian(active) -> Locale("id", "ID")
+                active.language.lowercase(Locale.ROOT) in setOf("ja", "zh", "vi", "tl", "ms", "pt") -> active
+                else -> Locale.ENGLISH
+            }
             val formatter = DateTimeFormatter.ofPattern("d MMM yyyy", locale)
             date.format(formatter)
         } catch (_: Exception) {
@@ -237,8 +346,9 @@ object CatalogParser {
 
     fun formatCount(value: Long): String {
         val n = value.coerceAtLeast(0L)
-        val indonesian = isIndonesian(Locale.getDefault())
-        val locale = if (indonesian) Locale("id", "ID") else Locale.ENGLISH
+        val active = AppLanguage.currentLocale()
+        val indonesian = isIndonesian(active)
+        val locale = if (indonesian) Locale("id", "ID") else Locale.US
         val decimalSeparator = if (indonesian) ',' else '.'
         return when {
             n >= 1_000_000L -> {
