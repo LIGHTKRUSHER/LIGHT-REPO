@@ -34,6 +34,7 @@ data class ModuleItem(
     val packageName: String = "",
     val screenshots: List<String> = emptyList(),
     val checksum: String = "",
+    val icon: String = "",
 ) {
     val badgeLetter: String
         get() = name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "L"
@@ -242,6 +243,7 @@ object CatalogParser {
                 packageName = obj.optString("package").trim(),
                 screenshots = obj.optJSONArray("screenshots").stringList(),
                 checksum = obj.optString("sha256").ifBlank { obj.optString("digest") }.trim(),
+                icon = obj.optString("icon").trim(),
             )
         }
         return result

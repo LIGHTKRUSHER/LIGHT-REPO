@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -28,18 +29,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImagePainter
+import coil.compose.SubcomposeAsyncImage
+import coil.compose.SubcomposeAsyncImageContent
+import coil.request.ImageRequest
 
 fun DownloadState.runningFor(id: String): DownloadState.Running? =
     (this as? DownloadState.Running)?.takeIf { it.moduleId == id }
@@ -55,14 +63,48 @@ fun DownloadState.failedFor(id: String): DownloadState.Failed? =
 
 @Composable
 fun ModuleBadge(module: ModuleItem, size: Dp = 44.dp) {
-    val palette = AccentPalette[module.accentIndex % AccentPalette.size]
     val shape = RoundedCornerShape((size.value * 0.28f).dp)
+    val palette = AccentPalette[module.accentIndex % AccentPalette.size]
+    val iconUrl = remember(module.icon) { CatalogParser.resolveUrl(module.icon) }
+    val context = LocalContext.current
     Box(
         modifier = Modifier
             .size(size)
             .clip(shape)
             .background(Brush.linearGradient(listOf(palette[0], Color(0xFF0A1322))))
             .border(1.dp, palette[1].copy(alpha = 0.45f), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (iconUrl.isNotBlank()) {
+            SubcomposeAsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(iconUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = module.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                if (painter.state is AsyncImagePainter.State.Success) {
+                    SubcomposeAsyncImageContent()
+                } else {
+                    BadgeLetter(module, size, palette)
+                }
+            }
+        } else {
+            BadgeLetter(module, size, palette)
+        }
+    }
+}
+
+@Composable
+private fun BadgeLetter(
+    module: ModuleItem,
+    size: Dp,
+    palette: List<Color>,
+) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
         Text(

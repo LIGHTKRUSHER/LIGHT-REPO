@@ -141,6 +141,7 @@ jobs:
             - Self-update banner plus 12-hour background update check with WorkManager (Wi-Fi only option) and FCM notifications
             - In-app language picker with 9 locales: English, Indonesian, Vietnamese, Filipino, Simplified Chinese, Traditional Chinese, Brazilian Portuguese, Japanese, and Malay
             - Catalog content translated automatically whenever a new module enters the catalog, with per-language offline cache
+            - Real module icons loaded from the official catalog with automatic letter-badge fallback
             - Native dark neon cyan/violet Compose Material 3 interface (no HTML/WebView)
 
             ### Notes
