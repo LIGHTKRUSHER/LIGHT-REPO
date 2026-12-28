@@ -10,6 +10,11 @@ on:
         required: false
         default: true
         type: boolean
+      notify_after_release:
+        description: Send the FCM update notification even when the release already exists (testing)
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -113,10 +118,16 @@ jobs:
           if gh release view "v$VERSION" -R "${{ github.repository }}" >/dev/null 2>&1; then
             echo "is_new=false" >> "$GITHUB_OUTPUT"
             echo "Release v$VERSION sudah ada: update aset saja, tanpa push notification."
+            SEND_PUSH=false
           else
             echo "is_new=true" >> "$GITHUB_OUTPUT"
             echo "Release v$VERSION baru: push notification akan dikirim."
+            SEND_PUSH=true
           fi
+          if [ "${{ inputs.notify_after_release }}" = "true" ]; then
+            SEND_PUSH=true
+          fi
+          echo "send_push=$SEND_PUSH" >> "$GITHUB_OUTPUT"
 
       - name: Publish Release APK
         if: steps.release_check.outputs.is_new == 'true'
@@ -138,7 +149,7 @@ jobs:
             - Installed-module detection with update badges plus device compatibility checks (Android, RAM, Shizuku, root)
             - Favorites, preset packs (Gaming Starter, Daily & Battery), and sorting (newest, most downloaded, name, size)
             - What's New feed, download history, and share via deep link `lightrepo://module/<id>` and site URL
-            - Self-update banner plus 12-hour background update check with WorkManager (Wi-Fi only option) and FCM notifications
+            - Self-update banner plus 12-hour background update check with WorkManager (Wi-Fi only option) and FCM notifications showing the real app icon
             - In-app language picker with 9 locales: English, Indonesian, Vietnamese, Filipino, Simplified Chinese, Traditional Chinese, Brazilian Portuguese, Japanese, and Malay
             - Catalog content translated automatically whenever a new module enters the catalog, with per-language offline cache
             - Real module icons loaded from the official catalog with automatic letter-badge fallback
@@ -147,7 +158,7 @@ jobs:
             ### Notes
             **Requirements:** `LIGHT-Repo-v${{ needs.build.outputs.version }}.apk` supports Android 8.0+ (API 26+) and is signed with the LIGHT release key.
             **Download stats:** Based on GitHub Releases asset download counts across all versions.
-            **Push notifications:** Update alerts are delivered through Firebase Cloud Messaging. Android 13+ asks for notification permission on first launch.
+            **Push notifications:** Update alerts are delivered through Firebase Cloud Messaging and display the real app icon (large icon) with a monochrome brand silhouette small icon. Android 13+ asks for notification permission on first launch.
             **AxManager modules:** Add `"categories": ["axmanager"]` to a catalog entry so it appears automatically under the AxManager tab.
           files: release/LIGHT-Repo-v${{ needs.build.outputs.version }}.apk
 
@@ -172,7 +183,7 @@ jobs:
           git push origin catalog-trigger
 
       - name: Send FCM update notification
-        if: steps.release_check.outputs.is_new == 'true'
+        if: steps.release_check.outputs.send_push == 'true'
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           VERSION: ${{ needs.build.outputs.version }}

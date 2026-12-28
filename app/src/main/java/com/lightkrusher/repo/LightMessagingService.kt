@@ -5,6 +5,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -15,6 +17,17 @@ import com.google.firebase.messaging.RemoteMessage
 object UpdateNotifications {
     const val CHANNEL_ID = "light_repo_updates"
     const val TOPIC = "light_repo_updates"
+    val BRAND_COLOR = 0xFF22D3EE.toInt()
+
+    /**
+     * Ikon aplikasi asli (file icon.png 512x512 di res/drawable-nodpi/ic_app_icon.png)
+     * untuk large icon notifikasi. Bukan vector XML / hasil render ulang.
+     */
+    fun appIconBitmap(context: Context): Bitmap? = try {
+        BitmapFactory.decodeResource(context.resources, R.drawable.ic_app_icon)
+    } catch (_: Exception) {
+        null
+    }
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -75,15 +88,17 @@ class LightMessagingService : FirebaseMessagingService() {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = NotificationCompat.Builder(this, UpdateNotifications.CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_bolt)
+        val builder = NotificationCompat.Builder(this, UpdateNotifications.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setColor(UpdateNotifications.BRAND_COLOR)
             .setAutoCancel(true)
             .setContentIntent(pending)
-            .build()
+        UpdateNotifications.appIconBitmap(this)?.let { builder.setLargeIcon(it) }
+        val notification = builder.build()
         try {
             NotificationManagerCompat.from(this).notify(id, notification)
         } catch (_: SecurityException) {

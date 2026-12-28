@@ -154,14 +154,16 @@ object SelfUpdate {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_BG)
-            .setSmallIcon(R.drawable.ic_bolt)
+        val builder = NotificationCompat.Builder(context, CHANNEL_BG)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.bg_update_title, version))
             .setContentText(context.getString(R.string.bg_update_body))
             .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.bg_update_body)))
+            .setColor(UpdateNotifications.BRAND_COLOR)
             .setAutoCancel(true)
             .setContentIntent(pending)
-            .build()
+        UpdateNotifications.appIconBitmap(context)?.let { builder.setLargeIcon(it) }
+        val notification = builder.build()
         try {
             NotificationManagerCompat.from(context).notify(9101, notification)
         } catch (_: SecurityException) {
