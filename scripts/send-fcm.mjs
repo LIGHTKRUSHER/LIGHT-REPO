@@ -6,12 +6,15 @@ import crypto from 'node:crypto';
 const rawEnv = process.env.FIREBASE_SERVICE_ACCOUNT || '';
 const version = (process.env.VERSION || '').replace(/^v/i, '');
 const topic = process.env.FCM_TOPIC || 'light_repo_updates';
+const customTitle = (process.env.FCM_TITLE || '').trim();
+const customBody = (process.env.FCM_BODY || '').trim();
+const isCustom = Boolean(customTitle || customBody);
 
 if (!rawEnv) {
   console.error('FIREBASE_SERVICE_ACCOUNT belum diset');
   process.exit(1);
 }
-if (!version) {
+if (!isCustom && !version) {
   console.error('VERSION belum diset');
   process.exit(1);
 }
@@ -52,10 +55,19 @@ if (!tokenRes.ok) {
 }
 const { access_token: accessToken } = JSON.parse(tokenText);
 
+const data = isCustom
+  ? {
+      type: 'broadcast',
+      title: customTitle || 'LIGHT Repo',
+      body: customBody,
+      module: 'light-repo',
+    }
+  : { type: 'update', version, module: 'light-repo' };
+
 const payload = {
   message: {
     topic,
-    data: { type: 'update', version, module: 'light-repo' },
+    data,
     android: { priority: 'HIGH', ttl: '86400s' },
   },
 };
@@ -73,4 +85,8 @@ if (!fcmRes.ok) {
   console.error('Gagal kirim FCM:', fcmRes.status, fcmText);
   process.exit(1);
 }
-console.log(`FCM terkirim ke topic "${topic}" untuk v${version}: ${fcmText}`);
+console.log(
+  isCustom
+    ? `FCM custom terkirim ke topic "${topic}": ${fcmText}`
+    : `FCM terkirim ke topic "${topic}" untuk v${version}: ${fcmText}`,
+);
