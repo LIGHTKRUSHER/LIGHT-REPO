@@ -209,4 +209,19 @@
     <string name="history_reinstall">安裝</string>
     <string name="settings_module_notif_title">模組更新通知</string>
     <string name="settings_module_notif_desc">取得每個 LIGHT 模組新版本的 FCM 推送通知</string>
+    <string name="comments_title">留言</string>
+    <string name="comments_show">展開</string>
+    <string name="comments_hide">收合</string>
+    <string name="comments_count">%1$d 則留言</string>
+    <string name="comments_loading">正在載入留言...</string>
+    <string name="comments_empty">還沒有留言，成為第一個留言的人吧！</string>
+    <string name="comments_error">載入留言失敗，點按重試。</string>
+    <string name="comments_retry">重試</string>
+    <string name="comments_name_hint">名稱（選填）</string>
+    <string name="comments_input_hint">撰寫留言...</string>
+    <string name="comments_send">傳送</string>
+    <string name="comments_sending">傳送中...</string>
+    <string name="comments_anonymous">匿名</string>
+    <string name="comments_post_error">留言傳送失敗，請重試。</string>
+    <string name="comments_unavailable">此模組尚未提供留言功能。</string>
 </resources>

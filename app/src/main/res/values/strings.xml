@@ -229,4 +229,19 @@
     <string name="notification_module_update_body">New release from the LIGHT team is ready.</string>
     <string name="notification_module_action_download">Download now</string>
     <string name="notification_module_action_details">View details</string>
+    <string name="comments_title">COMMENTS</string>
+    <string name="comments_show">Show</string>
+    <string name="comments_hide">Hide</string>
+    <string name="comments_count">%1$d comments</string>
+    <string name="comments_loading">Loading comments...</string>
+    <string name="comments_empty">No comments yet. Be the first to comment!</string>
+    <string name="comments_error">Failed to load comments. Tap retry.</string>
+    <string name="comments_retry">Retry</string>
+    <string name="comments_name_hint">Name (optional)</string>
+    <string name="comments_input_hint">Write a comment...</string>
+    <string name="comments_send">Send</string>
+    <string name="comments_sending">Sending...</string>
+    <string name="comments_anonymous">Anonymous</string>
+    <string name="comments_post_error">Failed to send comment. Try again.</string>
+    <string name="comments_unavailable">Comments are not available for this module yet.</string>
 </resources>

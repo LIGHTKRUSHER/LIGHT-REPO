@@ -209,4 +209,19 @@
     <string name="history_reinstall">Pasang</string>
     <string name="settings_module_notif_title">Pemberitahuan kemas kini modul</string>
     <string name="settings_module_notif_desc">Terima pemberitahuan tolak FCM untuk keluaran baharu setiap modul LIGHT</string>
+    <string name="comments_title">KOMEN</string>
+    <string name="comments_show">Buka</string>
+    <string name="comments_hide">Tutup</string>
+    <string name="comments_count">%1$d komen</string>
+    <string name="comments_loading">Memuatkan komen...</string>
+    <string name="comments_empty">Tiada komen lagi. Jadilah yang pertama mengulas!</string>
+    <string name="comments_error">Gagal memuatkan komen. Ketik cuba lagi.</string>
+    <string name="comments_retry">Cuba lagi</string>
+    <string name="comments_name_hint">Nama (pilihan)</string>
+    <string name="comments_input_hint">Tulis komen...</string>
+    <string name="comments_send">Hantar</string>
+    <string name="comments_sending">Menghantar...</string>
+    <string name="comments_anonymous">Tanpa nama</string>
+    <string name="comments_post_error">Gagal menghantar komen. Cuba lagi.</string>
+    <string name="comments_unavailable">Komen belum tersedia untuk modul ini.</string>
 </resources>

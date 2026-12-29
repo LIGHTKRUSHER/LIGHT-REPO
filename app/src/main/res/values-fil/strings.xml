@@ -209,4 +209,19 @@
     <string name="history_reinstall">I-install</string>
     <string name="settings_module_notif_title">Mga notification sa update ng module</string>
     <string name="settings_module_notif_desc">Tumanggap ng FCM push notification para sa mga bagong release ng bawat LIGHT module</string>
+    <string name="comments_title">MGA KOMENTO</string>
+    <string name="comments_show">Buksan</string>
+    <string name="comments_hide">Isara</string>
+    <string name="comments_count">%1$d komento</string>
+    <string name="comments_loading">Naglo-load ng mga komento...</string>
+    <string name="comments_empty">Wala pang komento. Maging unang magkomento!</string>
+    <string name="comments_error">Hindi ma-load ang mga komento. I-tap ang subukan muli.</string>
+    <string name="comments_retry">Subukan muli</string>
+    <string name="comments_name_hint">Pangalan (opsyonal)</string>
+    <string name="comments_input_hint">Sumulat ng komento...</string>
+    <string name="comments_send">Ipadala</string>
+    <string name="comments_sending">Ipinapadala...</string>
+    <string name="comments_anonymous">Anonymous</string>
+    <string name="comments_post_error">Hindi maipadala ang komento. Subukan muli.</string>
+    <string name="comments_unavailable">Hindi pa available ang mga komento para sa module na ito.</string>
 </resources>

@@ -53,6 +53,22 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import kotlinx.coroutines.launch
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -92,6 +108,7 @@ fun ModuleDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp)
                 .padding(bottom = 26.dp),
@@ -354,6 +371,8 @@ fun ModuleDetailSheet(
                 device = device,
                 onOpenSource = onOpenSource,
             )
+
+            CommentsSection(moduleId = module.id)
 
             if (module.changelog.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
@@ -640,6 +659,366 @@ private fun ChangelogCard(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CommentsSection(moduleId: String) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var expanded by rememberSaveable(moduleId) { mutableStateOf(false) }
+    var loaded by rememberSaveable(moduleId) { mutableStateOf(false) }
+    var loading by remember(moduleId) { mutableStateOf(false) }
+    var loadFailed by remember(moduleId) { mutableStateOf(false) }
+    var unavailable by remember(moduleId) { mutableStateOf(false) }
+    var comments by remember(moduleId) { mutableStateOf<List<ModuleComment>>(emptyList()) }
+    var postFailed by remember(moduleId) { mutableStateOf(false) }
+    var posting by remember(moduleId) { mutableStateOf(false) }
+    var name by rememberSaveable(moduleId) { mutableStateOf(CommentsRepository.storedName(context)) }
+    var draft by rememberSaveable(moduleId) { mutableStateOf("") }
+
+    fun loadComments(force: Boolean = false) {
+        if (loading) return
+        loading = true
+        loadFailed = false
+        unavailable = false
+        scope.launch {
+            try {
+                comments = CommentsRepository.load(moduleId, force)
+                loaded = true
+            } catch (_: CommentsUnavailableException) {
+                unavailable = true
+                loaded = true
+                comments = emptyList()
+            } catch (_: Exception) {
+                loadFailed = true
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Spacer(Modifier.height(16.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(RepoCard)
+                .border(1.dp, RepoOutlineSoft, RoundedCornerShape(14.dp))
+                .clickable {
+                    expanded = !expanded
+                    if (expanded && !loaded && !loading) loadComments()
+                }
+                .padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .height(13.dp)
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(RepoCyan),
+            )
+            Spacer(Modifier.width(7.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.comments_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = RepoText,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                )
+                if (loaded && !unavailable) {
+                    Text(
+                        text = stringResource(R.string.comments_count, comments.size),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = RepoMuted,
+                    )
+                }
+            }
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(14.dp),
+                    color = RepoCyan,
+                    strokeWidth = 1.8.dp,
+                )
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(
+                text = stringResource(if (expanded) R.string.comments_hide else R.string.comments_show),
+                style = MaterialTheme.typography.labelSmall,
+                color = RepoCyan,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+
+        AnimatedVisibility(visible = expanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(RepoCard)
+                    .border(1.dp, RepoOutlineSoft, RoundedCornerShape(14.dp))
+                    .padding(12.dp),
+            ) {
+                when {
+                    loading && !loaded -> {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                color = RepoCyan,
+                                strokeWidth = 2.dp,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.comments_loading),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = RepoMuted,
+                            )
+                        }
+                    }
+                    loadFailed -> {
+                        Text(
+                            text = stringResource(R.string.comments_error),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = RepoDanger,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(Color(0xFF0E2630))
+                                .border(1.dp, Color(0xFF184554), RoundedCornerShape(9.dp))
+                                .clickable { loadComments(true) }
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.comments_retry),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = RepoCyanBright,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                    unavailable -> {
+                        Text(
+                            text = stringResource(R.string.comments_unavailable),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = RepoMuted,
+                        )
+                    }
+                    else -> {
+                        if (comments.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.comments_empty),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = RepoMuted,
+                            )
+                        } else {
+                            comments.forEachIndexed { index, comment ->
+                                CommentRow(comment)
+                                if (index != comments.lastIndex) {
+                                    HorizontalDivider(color = RepoOutlineSoft.copy(alpha = 0.7f))
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = { if (it.length <= 32) name = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = {
+                                Text(
+                                    text = stringResource(R.string.comments_name_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = RepoMuted,
+                                )
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            textStyle = MaterialTheme.typography.bodySmall,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = RepoText,
+                                unfocusedTextColor = RepoText,
+                                focusedContainerColor = RepoSurfaceVariant,
+                                unfocusedContainerColor = RepoSurfaceVariant,
+                                focusedBorderColor = RepoCyan.copy(alpha = 0.8f),
+                                unfocusedBorderColor = RepoOutline,
+                                cursorColor = RepoCyan,
+                                focusedPlaceholderColor = RepoMuted,
+                                unfocusedPlaceholderColor = RepoMuted,
+                            ),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = draft,
+                            onValueChange = { if (it.length <= 500) draft = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = {
+                                Text(
+                                    text = stringResource(R.string.comments_input_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = RepoMuted,
+                                )
+                            },
+                            minLines = 2,
+                            maxLines = 4,
+                            shape = RoundedCornerShape(12.dp),
+                            textStyle = MaterialTheme.typography.bodySmall,
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.Sentences,
+                            ),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = RepoText,
+                                unfocusedTextColor = RepoText,
+                                focusedContainerColor = RepoSurfaceVariant,
+                                unfocusedContainerColor = RepoSurfaceVariant,
+                                focusedBorderColor = RepoCyan.copy(alpha = 0.8f),
+                                unfocusedBorderColor = RepoOutline,
+                                cursorColor = RepoCyan,
+                                focusedPlaceholderColor = RepoMuted,
+                                unfocusedPlaceholderColor = RepoMuted,
+                            ),
+                        )
+                        if (postFailed) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = stringResource(R.string.comments_post_error),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = RepoDanger,
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = {
+                                val text = draft.trim()
+                                if (text.length < 2 || posting) return@Button
+                                posting = true
+                                postFailed = false
+                                scope.launch {
+                                    try {
+                                        val posted = CommentsRepository.post(
+                                            moduleId = moduleId,
+                                            rawName = name,
+                                            rawText = text,
+                                            anonymousFallback = context.getString(R.string.comments_anonymous),
+                                        )
+                                        CommentsRepository.storeName(context, name.trim())
+                                        comments = (listOf(posted) + comments.filterNot { it.id == posted.id })
+                                            .sortedWith(
+                                                compareByDescending<ModuleComment> { it.time }
+                                                    .thenByDescending { it.id }
+                                            )
+                                        draft = ""
+                                        loaded = true
+                                    } catch (_: Exception) {
+                                        postFailed = true
+                                    } finally {
+                                        posting = false
+                                    }
+                                }
+                            },
+                            enabled = !posting && draft.trim().length >= 2,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(42.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = RepoCyan,
+                                contentColor = RepoInk,
+                                disabledContainerColor = RepoOutline,
+                                disabledContentColor = RepoMuted,
+                            ),
+                        ) {
+                            if (posting) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(15.dp),
+                                    color = RepoInk,
+                                    strokeWidth = 2.dp,
+                                )
+                                Spacer(Modifier.width(7.dp))
+                                Text(
+                                    text = stringResource(R.string.comments_sending),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            } else {
+                                Text(
+                                    text = stringResource(R.string.comments_send),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CommentRow(comment: ModuleComment) {
+    val timeText = remember(comment.time) {
+        try {
+            val locale = Locale.getDefault()
+            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale)
+                .format(Date(comment.time * 1000L))
+        } catch (_: Exception) {
+            ""
+        }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF12354A))
+                .border(1.dp, Color(0xFF1E4A5F), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = comment.name.firstOrNull()?.uppercase() ?: "?",
+                style = MaterialTheme.typography.labelMedium,
+                color = RepoCyanBright,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        Spacer(Modifier.width(9.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = comment.name,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = RepoText,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = timeText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = RepoMuted,
+                    maxLines = 1,
+                )
+            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = comment.text,
+                style = MaterialTheme.typography.bodySmall,
+                color = RepoTextSoft,
+            )
         }
     }
 }

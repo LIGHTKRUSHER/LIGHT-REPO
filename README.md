@@ -12,6 +12,7 @@ Native Android catalog app for **LIGHT Krusher Shizuku Repo**, built with Kotlin
 - What's New feed aggregating all module changelog entries, download history with re-open/re-install, and share via deep link (`lightrepo://module/<id>`) plus site URL
 - Self-update banner for new LIGHT Repo releases, background update check every 12 hours via WorkManager (Wi-Fi only by default), and FCM push notifications showing the real app icon with brand silhouette small icon
 - Per-module FCM push notifications (English) with module name/version, real module icon, a Download now action that starts the download, a View details action that opens the module sheet, and a toggle in Settings
+- Per-module comments with a compact Show/Hide (expand/collapse) section, nickname + comment form, live delivery through ntfy, and automatic archiving to the site catalog so old comments stay readable
 - In-app language picker with 9 UI locales (English, Indonesian, Vietnamese, Filipino, Simplified Chinese, Traditional Chinese, Brazilian Portuguese, Japanese, Malay) and automatic catalog translation
 - Real module icons loaded from the official catalog with letter-badge fallback, native dark neon cyan/violet interface, automatic APK installer launch, and non-APK plugin ZIP/HTML handling
 

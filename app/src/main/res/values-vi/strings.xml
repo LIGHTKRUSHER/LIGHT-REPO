@@ -209,4 +209,19 @@
     <string name="history_reinstall">Cài đặt</string>
     <string name="settings_module_notif_title">Thông báo cập nhật mô-đun</string>
     <string name="settings_module_notif_desc">Nhận thông báo đẩy FCM khi mỗi mô-đun LIGHT phát hành phiên bản mới</string>
+    <string name="comments_title">BÌNH LUẬN</string>
+    <string name="comments_show">Mở</string>
+    <string name="comments_hide">Đóng</string>
+    <string name="comments_count">%1$d bình luận</string>
+    <string name="comments_loading">Đang tải bình luận...</string>
+    <string name="comments_empty">Chưa có bình luận. Hãy là người đầu tiên!</string>
+    <string name="comments_error">Không thể tải bình luận. Nhấn thử lại.</string>
+    <string name="comments_retry">Thử lại</string>
+    <string name="comments_name_hint">Tên (tùy chọn)</string>
+    <string name="comments_input_hint">Viết bình luận...</string>
+    <string name="comments_send">Gửi</string>
+    <string name="comments_sending">Đang gửi...</string>
+    <string name="comments_anonymous">Ẩn danh</string>
+    <string name="comments_post_error">Không thể gửi bình luận. Thử lại.</string>
+    <string name="comments_unavailable">Bình luận chưa khả dụng cho mô-đun này.</string>
 </resources>

@@ -209,4 +209,19 @@
     <string name="history_reinstall">安装</string>
     <string name="settings_module_notif_title">模块更新通知</string>
     <string name="settings_module_notif_desc">获取每个 LIGHT 模块新版本的 FCM 推送通知</string>
+    <string name="comments_title">评论</string>
+    <string name="comments_show">展开</string>
+    <string name="comments_hide">收起</string>
+    <string name="comments_count">%1$d 条评论</string>
+    <string name="comments_loading">正在加载评论...</string>
+    <string name="comments_empty">还没有评论，快来抢沙发吧！</string>
+    <string name="comments_error">加载评论失败，点按重试。</string>
+    <string name="comments_retry">重试</string>
+    <string name="comments_name_hint">昵称（可选）</string>
+    <string name="comments_input_hint">写评论...</string>
+    <string name="comments_send">发送</string>
+    <string name="comments_sending">发送中...</string>
+    <string name="comments_anonymous">匿名</string>
+    <string name="comments_post_error">评论发送失败，请重试。</string>
+    <string name="comments_unavailable">此模块暂不支持评论。</string>
 </resources>

@@ -209,4 +209,19 @@
     <string name="history_reinstall">Pasang</string>
     <string name="settings_module_notif_title">Notifikasi update modul</string>
     <string name="settings_module_notif_desc">Terima notifikasi FCM untuk rilis baru setiap modul LIGHT</string>
+    <string name="comments_title">KOMENTAR</string>
+    <string name="comments_show">Buka</string>
+    <string name="comments_hide">Tutup</string>
+    <string name="comments_count">%1$d komentar</string>
+    <string name="comments_loading">Memuat komentar...</string>
+    <string name="comments_empty">Belum ada komentar. Jadi yang pertama!</string>
+    <string name="comments_error">Gagal memuat komentar. Ketuk ulangi.</string>
+    <string name="comments_retry">Ulangi</string>
+    <string name="comments_name_hint">Nama (opsional)</string>
+    <string name="comments_input_hint">Tulis komentar...</string>
+    <string name="comments_send">Kirim</string>
+    <string name="comments_sending">Mengirim...</string>
+    <string name="comments_anonymous">Anonim</string>
+    <string name="comments_post_error">Gagal mengirim komentar. Coba lagi.</string>
+    <string name="comments_unavailable">Komentar belum tersedia untuk modul ini.</string>
 </resources>

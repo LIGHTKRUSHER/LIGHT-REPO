@@ -209,4 +209,19 @@
     <string name="history_reinstall">Instalar</string>
     <string name="settings_module_notif_title">Notificações de atualização de módulos</string>
     <string name="settings_module_notif_desc">Receba notificações push FCM para novos lançamentos de cada módulo LIGHT</string>
+    <string name="comments_title">COMENTÁRIOS</string>
+    <string name="comments_show">Mostrar</string>
+    <string name="comments_hide">Ocultar</string>
+    <string name="comments_count">%1$d comentários</string>
+    <string name="comments_loading">Carregando comentários...</string>
+    <string name="comments_empty">Nenhum comentário ainda. Seja o primeiro a comentar!</string>
+    <string name="comments_error">Falha ao carregar comentários. Toque em tentar novamente.</string>
+    <string name="comments_retry">Tentar novamente</string>
+    <string name="comments_name_hint">Nome (opcional)</string>
+    <string name="comments_input_hint">Escreva um comentário...</string>
+    <string name="comments_send">Enviar</string>
+    <string name="comments_sending">Enviando...</string>
+    <string name="comments_anonymous">Anônimo</string>
+    <string name="comments_post_error">Falha ao enviar comentário. Tente novamente.</string>
+    <string name="comments_unavailable">Os comentários ainda não estão disponíveis para este módulo.</string>
 </resources>
