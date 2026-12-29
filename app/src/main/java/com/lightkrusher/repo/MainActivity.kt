@@ -24,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 class MainActivity : ComponentActivity() {
     private val deepLinkModuleId = mutableStateOf<String?>(null)
+    private val deepLinkAutoDownload = mutableStateOf(false)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
@@ -36,8 +37,11 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         deepLinkModuleId.value = moduleIdFromIntent(intent)
+        deepLinkAutoDownload.value = autoDownloadFromIntent(intent)
         UpdateNotifications.ensureChannel(this)
+        UpdateNotifications.ensureModuleChannel(this)
         UpdateNotifications.subscribeToUpdates()
+        UpdateNotifications.syncModuleTopics(this)
         SelfUpdate.schedule(this)
         setContent {
             LightRepoTheme {
@@ -46,7 +50,11 @@ class MainActivity : ComponentActivity() {
                 RepoApp(
                     vm = vm,
                     deepLinkModuleId = deepLinkModuleId.value,
-                    onDeepLinkHandled = { deepLinkModuleId.value = null },
+                    deepLinkAutoDownload = deepLinkAutoDownload.value,
+                    onDeepLinkHandled = {
+                        deepLinkModuleId.value = null
+                        deepLinkAutoDownload.value = false
+                    },
                     onPickLanguage = { tag ->
                         AppLanguage.setTag(this, tag)
                         recreate()
@@ -60,6 +68,12 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         deepLinkModuleId.value = moduleIdFromIntent(intent)
+        deepLinkAutoDownload.value = autoDownloadFromIntent(intent)
+    }
+
+    private fun autoDownloadFromIntent(intent: Intent?): Boolean {
+        val data = intent?.data ?: return false
+        return data.getQueryParameter("download") == "1"
     }
 
     private fun moduleIdFromIntent(intent: Intent?): String? {

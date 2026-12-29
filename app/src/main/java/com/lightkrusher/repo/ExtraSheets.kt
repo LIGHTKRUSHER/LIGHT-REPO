@@ -198,9 +198,11 @@ private fun ToggleRow(
 fun SettingsSheet(
     autoCheck: Boolean,
     wifiOnly: Boolean,
+    moduleNotifications: Boolean,
     versionName: String,
     onToggleAutoCheck: (Boolean) -> Unit,
     onToggleWifiOnly: (Boolean) -> Unit,
+    onToggleModuleNotifications: (Boolean) -> Unit,
     onPickLanguage: (String) -> Unit,
     onOpenHistory: () -> Unit,
     onDismiss: () -> Unit,
@@ -256,6 +258,13 @@ fun SettingsSheet(
                 checked = wifiOnly,
                 enabled = autoCheck,
                 onCheckedChange = onToggleWifiOnly,
+            )
+            ToggleRow(
+                title = stringResource(R.string.settings_module_notif_title),
+                desc = stringResource(R.string.settings_module_notif_desc),
+                checked = moduleNotifications,
+                enabled = true,
+                onCheckedChange = onToggleModuleNotifications,
             )
             Spacer(Modifier.height(8.dp))
             HorizontalDivider(color = RepoOutlineSoft)

@@ -207,4 +207,6 @@
     <string name="history_removed">Fail tidak lagi wujud</string>
     <string name="history_open">Buka</string>
     <string name="history_reinstall">Pasang</string>
+    <string name="settings_module_notif_title">Pemberitahuan kemas kini modul</string>
+    <string name="settings_module_notif_desc">Terima pemberitahuan tolak FCM untuk keluaran baharu setiap modul LIGHT</string>
 </resources>

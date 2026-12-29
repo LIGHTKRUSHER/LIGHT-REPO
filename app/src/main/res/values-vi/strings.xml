@@ -207,4 +207,6 @@
     <string name="history_removed">Tệp không còn tồn tại</string>
     <string name="history_open">Mở</string>
     <string name="history_reinstall">Cài đặt</string>
+    <string name="settings_module_notif_title">Thông báo cập nhật mô-đun</string>
+    <string name="settings_module_notif_desc">Nhận thông báo đẩy FCM khi mỗi mô-đun LIGHT phát hành phiên bản mới</string>
 </resources>

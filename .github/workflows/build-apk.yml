@@ -150,6 +150,7 @@ jobs:
             - Favorites, preset packs (Gaming Starter, Daily & Battery), and sorting (newest, most downloaded, name, size)
             - What's New feed, download history, and share via deep link `lightrepo://module/<id>` and site URL
             - Self-update banner plus 12-hour background update check with WorkManager (Wi-Fi only option) and FCM notifications showing the real app icon
+            - Per-module FCM push notifications (English) with module name/version, real module icon, "Download now" (starts download) and "View details" actions, plus a Settings toggle
             - In-app language picker with 9 locales: English, Indonesian, Vietnamese, Filipino, Simplified Chinese, Traditional Chinese, Brazilian Portuguese, Japanese, and Malay
             - Catalog content translated automatically whenever a new module enters the catalog, with per-language offline cache
             - Real module icons loaded from the official catalog with automatic letter-badge fallback

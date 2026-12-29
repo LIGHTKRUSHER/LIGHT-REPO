@@ -207,4 +207,6 @@
     <string name="history_removed">檔案已不存在</string>
     <string name="history_open">開啟</string>
     <string name="history_reinstall">安裝</string>
+    <string name="settings_module_notif_title">模組更新通知</string>
+    <string name="settings_module_notif_desc">取得每個 LIGHT 模組新版本的 FCM 推送通知</string>
 </resources>

@@ -48,6 +48,7 @@ data class CatalogUiState(
     val selfUpdate: SelfUpdateInfo? = null,
     val autoCheckUpdate: Boolean = true,
     val wifiOnlyUpdate: Boolean = true,
+    val moduleNotifications: Boolean = true,
 ) {
     fun downloadsFor(module: ModuleItem): Long =
         maxOf(stats[module.id] ?: 0L, module.downloads).coerceAtLeast(0L)
@@ -125,6 +126,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
                 history = history,
                 autoCheckUpdate = SelfUpdate.autoCheckEnabled(app),
                 wifiOnlyUpdate = SelfUpdate.wifiOnlyEnabled(app),
+                moduleNotifications = UpdateNotifications.moduleNotificationsEnabled(app),
             )
         }
         lastStatsAttempt = prefs.getLong("stats_at", 0L)
@@ -263,6 +265,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
                     }
                     prefs.edit().putLong("saved_at", now).apply()
                 }
+                UpdateNotifications.syncModuleTopics(app)
                 _state.update {
                     it.copy(
                         modules = items,
@@ -582,6 +585,11 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     fun setWifiOnlyUpdate(enabled: Boolean) {
         SelfUpdate.setWifiOnly(app, enabled)
         _state.update { it.copy(wifiOnlyUpdate = enabled) }
+    }
+
+    fun setModuleNotifications(enabled: Boolean) {
+        UpdateNotifications.setModuleNotificationsEnabled(app, enabled)
+        _state.update { it.copy(moduleNotifications = enabled) }
     }
 
     fun resumeDownload() {

@@ -207,4 +207,6 @@
     <string name="history_removed">File sudah tidak ada</string>
     <string name="history_open">Buka</string>
     <string name="history_reinstall">Pasang</string>
+    <string name="settings_module_notif_title">Notifikasi update modul</string>
+    <string name="settings_module_notif_desc">Terima notifikasi FCM untuk rilis baru setiap modul LIGHT</string>
 </resources>

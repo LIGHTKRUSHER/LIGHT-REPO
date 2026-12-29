@@ -207,4 +207,6 @@
     <string name="history_removed">Arquivo não existe mais</string>
     <string name="history_open">Abrir</string>
     <string name="history_reinstall">Instalar</string>
+    <string name="settings_module_notif_title">Notificações de atualização de módulos</string>
+    <string name="settings_module_notif_desc">Receba notificações push FCM para novos lançamentos de cada módulo LIGHT</string>
 </resources>

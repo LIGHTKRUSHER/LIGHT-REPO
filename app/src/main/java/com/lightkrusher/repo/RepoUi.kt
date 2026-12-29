@@ -81,6 +81,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun RepoApp(
     vm: CatalogViewModel = viewModel(),
     deepLinkModuleId: String? = null,
+    deepLinkAutoDownload: Boolean = false,
     onDeepLinkHandled: () -> Unit = {},
     onPickLanguage: (String) -> Unit = {},
 ) {
@@ -107,7 +108,11 @@ fun RepoApp(
     LaunchedEffect(deepLinkModuleId, catalog.modules) {
         val id = deepLinkModuleId ?: return@LaunchedEffect
         if (catalog.modules.isEmpty()) return@LaunchedEffect
-        if (catalog.modules.any { it.id == id }) selectedId = id
+        val module = catalog.modules.firstOrNull { it.id == id }
+        if (module != null) {
+            selectedId = id
+            if (deepLinkAutoDownload) vm.downloadModule(module)
+        }
         onDeepLinkHandled()
     }
 
@@ -327,9 +332,11 @@ fun RepoApp(
         SettingsSheet(
             autoCheck = catalog.autoCheckUpdate,
             wifiOnly = catalog.wifiOnlyUpdate,
+            moduleNotifications = catalog.moduleNotifications,
             versionName = BuildConfig.VERSION_NAME,
             onToggleAutoCheck = vm::setAutoCheckUpdate,
             onToggleWifiOnly = vm::setWifiOnlyUpdate,
+            onToggleModuleNotifications = vm::setModuleNotifications,
             onPickLanguage = { tag ->
                 showSettings = false
                 onPickLanguage(tag)

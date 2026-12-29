@@ -221,4 +221,12 @@
     <string name="history_removed">File no longer exists</string>
     <string name="history_open">Open</string>
     <string name="history_reinstall">Install</string>
+    <string name="settings_module_notif_title">Module update notifications</string>
+    <string name="settings_module_notif_desc">Get FCM push notifications for new releases of every LIGHT module</string>
+    <string name="notification_module_channel_name">LIGHT module updates</string>
+    <string name="notification_module_channel_desc">Notifies when a LIGHT module gets a new release</string>
+    <string name="notification_module_update_title">%1$s v%2$s is available</string>
+    <string name="notification_module_update_body">New release from the LIGHT team is ready.</string>
+    <string name="notification_module_action_download">Download now</string>
+    <string name="notification_module_action_details">View details</string>
 </resources>

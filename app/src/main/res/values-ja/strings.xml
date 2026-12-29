@@ -207,4 +207,6 @@
     <string name="history_removed">ファイルは存在しません</string>
     <string name="history_open">開く</string>
     <string name="history_reinstall">インストール</string>
+    <string name="settings_module_notif_title">モジュール更新通知</string>
+    <string name="settings_module_notif_desc">各 LIGHT モジュールの新リリースを FCM プッシュ通知で受け取る</string>
 </resources>

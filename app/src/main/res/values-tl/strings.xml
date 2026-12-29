@@ -207,4 +207,6 @@
     <string name="history_removed">Wala na ang file</string>
     <string name="history_open">Buksan</string>
     <string name="history_reinstall">I-install</string>
+    <string name="settings_module_notif_title">Mga notification sa update ng module</string>
+    <string name="settings_module_notif_desc">Tumanggap ng FCM push notification para sa mga bagong release ng bawat LIGHT module</string>
 </resources>
